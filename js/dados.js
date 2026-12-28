@@ -68,7 +68,11 @@ globalThis.INIMIGOS = {
   troll: { vida: 440, vel: 46, ouro: 25, raio: 25, dano: 28, regen: 16, nome: ['Troll', 'Troll', 'Trol'], desc: ['Recupera vida enquanto anda, mas para de se curar se for queimado ou envenenado', 'He heals as he walks, but not while he is burning or poisoned', 'Recupera vida mientras camina, pero deja de curarse si está ardiendo o envenenado'] },
   gargula: { vida: 220, vel: 62, voa: true, arm: .5, ouro: 18, raio: 19, nome: ['Gárgula', 'Gargoyle', 'Gárgola'], desc: ['Além de voar, tem a pele de pedra, então flecha faz pouco efeito', 'It flies and also has stone skin, so arrows don’t do much', 'Además de volar, tiene la piel de piedra, así que las flechas le hacen poco'] },
   cavaleiro: { vida: 480, vel: 50, arm: .75, res: .1, ouro: 29, raio: 22, dano: 32, nome: ['Cavaleiro Negro', 'Black Knight', 'Caballero Negro'], desc: ['Vem coberto de aço da cabeça aos pés, mas quase não aguenta magia', 'He is covered in steel from head to toe, but magic gets through easily', 'Viene cubierto de acero de pies a cabeza, pero la magia le hace mucho daño'] },
-  necromante: { vida: 380, vel: 40, res: .5, ouro: 30, raio: 18, invoca: ['esqueleto', 2, 6], nome: ['Necromante', 'Necromancer', 'Nigromante'], desc: ['Vai levantando esqueletos pelo caminho enquanto estiver vivo', 'He keeps raising skeletons along the way for as long as he lives', 'Va levantando esqueletos por el camino mientras siga vivo'] },
+  caveira: { vida: 75, vel: 74, res: .3, ouro: 8, raio: 15, dano: 9, nome: ['Caveira', 'Flaming Skull', 'Calavera'], desc: ['É rápida e pega fogo verde, e às vezes ela já foi um inimigo que você derrotou', 'It is fast and burns with green fire, and sometimes it used to be an enemy you defeated', 'Es rápida y arde con fuego verde, y a veces fue un enemigo que ya derrotaste'] },
+  necromante: { vida: 380, vel: 40, res: .5, ouro: 30, raio: 18, revive: [3, 5, 240], nome: ['Necromante', 'Necromancer', 'Nigromante'], desc: ['Traz de volta como caveiras os inimigos que caíram perto dele, por isso derrote ele primeiro', 'He brings enemies that fell near him back as skulls, so take him down first', 'Trae de vuelta como calaveras a los enemigos caídos cerca de él, así que derrótalo primero'] },
+  catapulta: { vida: 330, vel: 32, arm: .35, ouro: 24, raio: 22, dano: 12, custa: 2, semveneno: true, lenha: true, pedra: [270, 2.5, 7], nome: ['Catapulta', 'Catapult', 'Catapulta'], desc: ['Joga pedras que param suas torres por um tempo, mas é de madeira e queima fácil', 'It throws rocks that stop your towers for a while, but it is made of wood and burns easily', 'Lanza piedras que paran tus torres un rato, pero es de madera y arde con facilidad'] },
+  samurai: { vida: 330, vel: 60, arm: .3, ouro: 24, raio: 18, dano: 30, apara: true, nome: ['Samurai', 'Samurai', 'Samurái'], desc: ['Corta no ar metade das flechas, então prefira canhões e magia', 'He cuts half of your arrows out of the air, so cannons and magic work better', 'Corta en el aire la mitad de las flechas, así que usa cañones y magia'] },
+  ciclope: { vida: 860, vel: 33, arm: .1, res: 1, imune: true, ouro: 40, raio: 29, dano: 48, custa: 3, nome: ['Ciclope', 'Cyclops', 'Cíclope'], desc: ['É muito forte e a magia das torres não machuca ele, então use flechas e canhões', 'He is very strong and tower magic does not hurt him, so use arrows and cannons', 'Es muy fuerte y la magia de las torres no le hace daño, así que usa flechas y cañones'] },
   escaravelho: { vida: 140, vel: 74, arm: .7, ouro: 12, raio: 16, nome: ['Escaravelho', 'Scarab', 'Escarabajo'], desc: ['Corre bastante e tem um casco duro, por isso prefira usar magia', 'It is fast and has a hard shell, so magic works better', 'Corre mucho y tiene un caparazón duro, así que es mejor usar magia'] },
   mumia: { vida: 400, vel: 37, ouro: 18, raio: 19, dano: 22, semveneno: true, nome: ['Múmia', 'Mummy', 'Momia'], desc: ['Já morreu faz tempo, então veneno não faz nada com ela', 'It died a long time ago, so poison does nothing to it', 'Murió hace mucho tiempo, así que el veneno no le hace nada'] },
   golem: { vida: 1150, vel: 28, arm: .55, res: .55, ouro: 46, raio: 30, dano: 55, custa: 3, nome: ['Golem', 'Golem', 'Gólem'], desc: ['É feito de pedra, resiste a quase tudo e tira 3 vidas se chegar ao castelo', 'He is made of stone, resists almost anything and takes 3 lives if he reaches the castle', 'Es de piedra, resiste casi todo y quita 3 vidas si llega al castillo'] },
@@ -82,11 +86,11 @@ globalThis.INIMIGOS = {
 };
 // quem aparece em cada região e a partir de qual fase dela (1 a 10)
 globalThis.ELENCO = [
-  { goblin: 1, bandido: 2, lobo: 3, orc: 4, morcego: 5, escudeiro: 7, xama: 8 },
-  { goblin: 1, lobo: 1, orc: 1, aranha: 1, esqueleto: 2, morcego: 3, fantasma: 4, xama: 5, ogro: 6, bruxa: 8 },
-  { bandido: 1, lobo: 1, troll: 1, escudeiro: 2, gargula: 3, ogro: 4, cavaleiro: 5, necromante: 7, fantasma: 8 },
-  { escaravelho: 1, mumia: 2, orc: 1, gargula: 3, bruxa: 4, ogro: 5, golem: 7, necromante: 6, cavaleiro: 8 },
-  { salamandra: 1, orc: 1, wyvern: 2, cavaleiro: 2, troll: 3, bruxa: 4, golem: 5, necromante: 6, gargula: 3 },
+  { goblin: 1, bandido: 2, lobo: 3, orc: 4, morcego: 5, caveira: 6, escudeiro: 7, xama: 8, catapulta: 9 },
+  { goblin: 1, lobo: 1, orc: 1, aranha: 1, esqueleto: 2, morcego: 3, fantasma: 4, xama: 5, caveira: 1, ogro: 6, necromante: 7, bruxa: 8, samurai: 9 },
+  { bandido: 1, lobo: 1, troll: 1, escudeiro: 2, gargula: 3, ogro: 4, cavaleiro: 5, caveira: 1, samurai: 2, ciclope: 6, necromante: 7, fantasma: 8, catapulta: 9 },
+  { escaravelho: 1, mumia: 2, orc: 1, gargula: 3, bruxa: 4, ogro: 5, golem: 7, necromante: 6, cavaleiro: 8, samurai: 1, ciclope: 7, catapulta: 9 },
+  { salamandra: 1, orc: 1, wyvern: 2, cavaleiro: 2, troll: 3, bruxa: 4, golem: 5, necromante: 6, gargula: 3, samurai: 7, catapulta: 8, ciclope: 9 },
 ];
 
 globalThis.HEROIS = {

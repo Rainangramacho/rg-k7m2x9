@@ -83,7 +83,7 @@ const hud = {};
 function comecar(ponto) {
   const o = ponto || { fase: prep.f, modo: prep.modo, heroi: S.heroi }; P = new Partida({ fase: o.fase, modo: o.modo, melhorias: S.melhorias, heroi: o.heroi, nivelHeroi: nivelDo(o.heroi), liberadas: liberadas() }); if (ponto) P.retomar(ponto); else S.jogo = null;
   tutorial = !S.tut && o.fase === 1 && !ponto ? 1 : 0; modo = menu = null; comHeroi = pausado = false; fimT = 0; bossAtual = null; acumula = 0; antes = performance.now(); capa.ligada = false; gravar(); $('#folha').hidden = $('#fim').hidden = $('#pausa').hidden = true; $('#hud').hidden = false; fecharMenu();
-  tl = new Tela($('#jogo')); $('#jogo').hidden = false; medir(); P.evs = []; Som.musica(REGIOES[P.mapa.regiao].id); Som.abafar(false); Plataforma.acesa(true);
+  tl = new Tela($('#jogo')); tl.lg = lingua(); $('#jogo').hidden = false; medir(); P.evs = []; Som.musica(REGIOES[P.mapa.regiao].id); Som.abafar(false); Plataforma.acesa(true);
   $('#magias').innerHTML = Object.keys(P.magias).map(m => `<button data-a="magia:${m}" id="m-${m}" aria-label="${N(MAGIAS[m].nome)}">${ic(m)}<i class="rec"></i><b></b></button>`).join(''); $('#b-hab').innerHTML = ic(o.heroi) + '<i class="rec"></i><b></b>'; $('#b-heroi').innerHTML = ic('gente:' + o.heroi) + `<i class="vd"><u></u></i><em>${T('Nv', 'Lv', 'Nv')} ${nivelDo(o.heroi)}</em><b></b>`; $('#b-heroi').setAttribute('aria-label', T('Selecionar herói', 'Select hero', 'Seleccionar héroe')); for (const k in hud) delete hud[k]; pintar($('#hud')); mostrarVeloc(); atualizarHud(true);
   const n = novidades(o.fase); if (!ponto && ['novato', 'normal'].includes(o.modo) && !S.fases[o.fase]?.e) for (const x of n) avisar(x.ic, x.t, x.d);
   if (tutorial) { let m = -1; for (let y = 1; y < LINHAS - 1; y++) for (let x = 2; x < COLUNAS - 3; x++) if (P.livre(x, y)) { let s = 0; for (const p of P.mapa.vias[0].pts) if (Math.hypot(p.x - (x + .5) * CASA, p.y - (y + .5) * CASA) < 190) s++; if (s > m) { m = s; dicaCasa = { x, y }; } } }
@@ -100,7 +100,7 @@ function atualizarHud() {
   muda('conta', !pode ? '' : P.onda ? Math.ceil(P.pronto - P.t) + ' s' : '!', v => { $('#b-onda b').textContent = v !== '!' ? v : T('Começar', 'Start', 'Empezar'); }); muda('bonus', pode ? P.bonus() : 0, v => { $('#b-onda small').textContent = v ? '+' + v : ''; });
   const c = P.inimigos.find(e => e.I.chefe); if (c !== bossAtual) { bossAtual = c; $('#chefe').hidden = !c; if (c) $('#chefe b').textContent = N(c.I.nome); } if (c) $('#chefe u').style.width = Math.max(0, c.vida / c.max * 100) + '%';
 }
-const SONS = { construir: 'construir', evoluir: 'evoluir', vender: 'vender', raio: 'raio', pulso: 'pulso', explosao: 'explosao', frasco: 'frasco', espada: 'espada', ouro: 'ouro', vida: 'vida', onda: 'onda', meteoro: 'meteoro', inverno: 'inverno', reforco: 'reforco', giro: 'giro', furia: 'furia', feitico: 'feitico', abalo: 'abalo', invocar: 'feitico' };
+const SONS = { construir: 'construir', evoluir: 'evoluir', vender: 'vender', raio: 'raio', pulso: 'pulso', explosao: 'explosao', frasco: 'frasco', espada: 'espada', ouro: 'ouro', vida: 'vida', onda: 'onda', meteoro: 'meteoro', inverno: 'inverno', reforco: 'reforco', giro: 'giro', furia: 'furia', feitico: 'feitico', abalo: 'abalo', invocar: 'feitico', reviver: 'feitico', pedra: 'canhao', aparou: 'espada' };
 function eventos() {
   for (const e of P.evs) {
     tl.evento(e); if (e.tipo === 'tiro') Som.tocar(e.torre); else if (e.tipo === 'morte') Som.tocar(INIMIGOS[e.inimigo].chefe ? 'chefe' : 'morte'); else if (SONS[e.tipo]) Som.tocar(SONS[e.tipo]);
