@@ -1,4 +1,4 @@
-// Os 50 mapas. "coluna,linha" de entrada e depois os passos: R direita, L esquerda, U cima, D baixo. "|" separa dois caminhos.
+// Os 70 mapas. "coluna,linha" de entrada e depois os passos: R direita, L esquerda, U cima, D baixo. "|" separa dois caminhos.
 // O castelo fica no fim. Mapa: 16 colunas (0-15) x 9 linhas (0-8); entradas ficam uma casa para fora.
 globalThis.MAPAS = `-1,4 R5 U2 R5 D4 R4 U2 R3
 -1,2 R4 D4 R4 U4 R4 D4 R5
@@ -49,6 +49,26 @@ globalThis.MAPAS = `-1,4 R5 U2 R5 D4 R4 U2 R3
 8,-1 D3 L6 D4 R12 U4 L3 D2 L4
 -1,4 R5 U3 R3 D6 R3 U6 R3 D3 R3|-1,4 R5 D3 R6 U6 R3 D3 R3
 -1,1 R5 D3 R11 D3 L9 D2
--1,1 R4 D6 R4 U3 R4 U3 R5|-1,7 R8 U3 R4 U3 R5`.split('\n');
+-1,1 R4 D6 R4 U3 R4 U3 R5|-1,7 R8 U3 R4 U3 R5
+-1,4 R5 D2 L4 D2 R8 U5 R6
+2,9 U3 R4 U3 R5 D3 L3 D2 R5 U5|3,-1 D2 R6 D2 R2 D3 L3 D2 R5 U5
+-1,4 R3 D4 R2 U3 R3 U5 R7 D4
+-1,4 R2 D4 R7 U4 R5|9,-1 D3 L5 D6 R4 U4 R5
+-1,3 R2 D3 R3 U2 R4 U3 R3 D4 L2 D3 R5 U6
+-1,6 R6 U5 R5 D2 R3|-1,3 R4 U3 R2 D1 R5 D2 R3
+4,-1 D5 L4 D4 R3 U2 R8 D2 R3 U5
+10,9 U3 L4 U5 R7 D4|-1,6 R2 U6 R5 D1 R7 D4
+-1,6 R5 U6 R7 D4 L5 D3 R8
+8,-1 D5 R3 D4 R2 U4|-1,2 R7 D6 R7 U4
+2,9 U3 L2 U2 R7 D4 R6 U3 L4 U2 R4
+-1,2 R6 D4 R2 D2 R5 U3 R3 U4 L2 D2
+-1,4 R6 U2 R4 D2 R4|1,-1 D3 R2 U2 R3 D2 R3 D2 R4
+5,9 U4 R2 U5 R2 D3 R6 D5 L4 U3 R2
+-1,6 R7 U3 R3 U3 R2 D5 L3 D3 R5 U3
+-1,4 R3 U2 R7 U2 R4 D5|6,9 U5 R5 U4 R2 D5
+6,-1 D3 L2 D2 R7 D4 R4 U3 L2
+-1,5 R7 U4 R7 D2 R2 D5 L6 U2 R4
+-1,2 R5 U2 R6 D5 R3|5,9 U5 R3 U4 R2 D5 R3
+-1,6 R8 U3 L4 U3 R8 D6 R4 U3 L2`.split('\n');
 // Força dos inimigos em cada fase, medida pelo robô de testes (node test/calibrar.mjs).
-globalThis.FORCA = [2.49, 2.02, 2.28, 2.22, 2.77, 1.98, 2.36, 1.49, 2, 1.14, 2.16, 2.5, 2.51, 2.68, 2.23, 1.86, 2.29, 2.25, 2.5, 1.5, 2.1, 2.42, 2.43, 2.06, 1.75, 1.59, 1.92, 2.04, 2.47, 2.28, 2.82, 2.82, 2.39, 2.72, 2.9, 2.68, 2.47, 2.43, 2.15, 1.65, 3.15, 1.73, 1.84, 2.73, 1.71, 1.9, 2.59, 2.71, 1.95, 1.47];
+globalThis.FORCA = [2.49, 2.02, 2.28, 2.22, 2.77, 1.98, 2.84, 1.58, 2.36, 1.26, 2.3, 2.83, 2.72, 2.73, 2.52, 2.06, 2.49, 2.44, 2.66, 1.88, 2.68, 2.8, 2.64, 2.43, 2.2, 1.76, 2.08, 2.22, 2.74, 2.37, 2.94, 2.87, 2.94, 3.14, 3.21, 3.09, 2.8, 2.75, 2.7, 2.07, 3.5, 2.21, 2.27, 3.16, 1.93, 2.43, 3.06, 3.13, 2.3, 1.96, 5.37, 6.45, 3.86, 5.16, 3.71, 3.21, 2.96, 3.56, 3.28, 2.67, 5.37, 4.56, 4.37, 5.16, 4.65, 5.91, 5.2, 4.03, 3.95, 3.86];
