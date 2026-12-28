@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<title>Tower Defense: Reinos em Guerra</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<link rel="stylesheet" href="css/jogo.css">
+<meta name="robots" content="noindex,nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Reinos em Guerra">
+<meta name="format-detection" content="telephone=no">
+<meta name="theme-color" content="#241713">
+<link rel="apple-touch-icon" href="icone-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="iphone.css">
+<script src="iphone.js"></script>
+</head>
+<body>
+<canvas id="cena" aria-hidden="true"></canvas>
+<canvas id="jogo" hidden></canvas>
+
+<div id="hud" hidden>
+  <div class="esq">
+    <div class="chip"><canvas class="ic" data-ic="vida"></canvas><b id="h-vidas"></b></div>
+    <div class="chip"><canvas class="ic" data-ic="moeda"></canvas><b id="h-ouro"></b></div>
+    <div class="chip"><canvas class="ic" data-ic="onda"></canvas><b id="h-onda"></b></div>
+    <span class="vao"></span>
+    <button id="b-hab" class="poder" data-a="habilidade"></button>
+    <button id="b-heroi" class="poder" data-a="selheroi"></button>
+  </div>
+  <div class="dir">
+    <div class="par"><button id="b-vel" data-a="veloc"></button><button id="b-pausa" data-a="pausa:1"><svg viewBox="0 0 24 24"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg></button></div>
+    <button id="b-onda" data-a="onda"><canvas class="ic" data-ic="onda"></canvas><b></b><small></small></button>
+    <span class="vao"></span>
+    <div id="magias"></div>
+  </div>
+  <div id="previa" hidden></div>
+  <div id="chefe" hidden><b></b><i><u></u></i></div>
+  <div id="menu" hidden></div>
+</div>
+<div id="faixa" hidden role="status"></div>
+<div id="dica" hidden role="status"></div>
+<section id="folha" hidden></section>
+<section id="pausa" class="veu" hidden></section>
+<section id="fim" class="veu" hidden></section>
+<div id="recado" hidden role="status"></div>
+<div id="aviso" hidden role="status"></div>
+<div id="gire"></div>
+
+<script src="js/dados.js"></script>
+<script src="js/mapas.js"></script>
+<script src="js/motor.js"></script>
+<script src="js/arte.js"></script>
+<script src="js/tela.js"></script>
+<script src="js/som.js"></script>
+<script src="js/plataforma.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
