@@ -49,7 +49,7 @@ globalThis.TORRES = {
 };
 globalThis.FASE_ESP = 6; // fase que libera as especializações
 
-globalThis.PAGA = 2; // cada inimigo derrotado paga o "ouro" dele vezes isto
+globalThis.PAGA = 1.6; // cada inimigo derrotado paga o "ouro" dele vezes isto
 // arm/res: fração do dano físico/mágico que o inimigo ignora. ouro também mede o "peso" dele na onda.
 globalThis.INIMIGOS = {
   goblin: { vida: 45, vel: 60, ouro: 5, raio: 15, nome: ['Goblin', 'Goblin', 'Goblin'], desc: ['Sozinho não assusta ninguém, mas em bando dá trabalho', 'Alone he scares no one, but a whole pack is trouble', 'Solo no asusta a nadie, pero en grupo da trabajo'] },
@@ -90,13 +90,13 @@ globalThis.ELENCO = [
 ];
 
 globalThis.HEROIS = {
-  aldric: { fase: 1, vida: 260, dano: 22, cad: .8, vel: 155, nome: ['Sir Aldric', 'Sir Aldric', 'Sir Aldric'], papel: ['Cavaleiro', 'Knight', 'Caballero'], recarga: 18,
+  aldric: { fase: 1, vida: 260, dano: 22, cad: .85, vel: 138, nome: ['Sir Aldric', 'Sir Aldric', 'Sir Aldric'], papel: ['Cavaleiro', 'Knight', 'Caballero'], recarga: 18,
     hab: ['Golpe Giratório', 'Whirlwind', 'Golpe Giratorio'], habDesc: ['Gira a espada, fere e deixa tonto quem está em volta', 'Spins his sword to hurt and stun everyone nearby', 'Gira la espada, hiere y aturde a los que están cerca'] },
-  liana: { fase: 11, vida: 170, dano: 26, cad: .63, vel: 170, tiro: 210, nome: ['Liana', 'Liana', 'Liana'], papel: ['Arqueira', 'Ranger', 'Arquera'], recarga: 20,
+  liana: { fase: 11, vida: 170, dano: 26, cad: .66, vel: 153, tiro: 210, nome: ['Liana', 'Liana', 'Liana'], papel: ['Arqueira', 'Ranger', 'Arquera'], recarga: 20,
     hab: ['Chuva de Flechas', 'Arrow Rain', 'Lluvia de Flechas'], habDesc: ['Solta flechas em até 12 inimigos que estiverem por perto', 'She rains arrows on up to 12 enemies nearby', 'Lanza flechas a hasta 12 enemigos que estén cerca'] },
-  thorin: { fase: 21, vida: 420, dano: 30, cad: 1, vel: 125, nome: ['Durgan', 'Durgan', 'Durgan'], papel: ['Mestre Anão', 'Dwarf Master', 'Maestro Enano'], recarga: 28,
+  thorin: { fase: 21, vida: 420, dano: 30, cad: 1.05, vel: 110, nome: ['Durgan', 'Durgan', 'Durgan'], papel: ['Mestre Anão', 'Dwarf Master', 'Maestro Enano'], recarga: 28,
     hab: ['Martelo e Bigorna', 'Hammer and Anvil', 'Martillo y Yunque'], habDesc: ['Faz todas as torres atacarem 50% mais rápido por 8 segundos', 'Makes all towers attack 50% faster for 8 seconds', 'Hace que todas las torres ataquen 50% más rápido por 8 segundos'] },
-  morgana: { fase: 31, vida: 200, dano: 44, cad: 1.08, vel: 150, tiro: 190, magico: true, nome: ['Selene', 'Selene', 'Selene'], papel: ['Feiticeira', 'Sorceress', 'Hechicera'], recarga: 24,
+  morgana: { fase: 31, vida: 200, dano: 44, cad: 1.14, vel: 133, tiro: 190, magico: true, nome: ['Selene', 'Selene', 'Selene'], papel: ['Feiticeira', 'Sorceress', 'Hechicera'], recarga: 24,
     hab: ['Tempestade Arcana', 'Arcane Storm', 'Tormenta Arcana'], habDesc: ['Faz cair raios mágicos que acertam muitos inimigos de uma vez', 'She calls down magic bolts that hit many enemies at once', 'Hace caer rayos mágicos que golpean a muchos enemigos a la vez'] },
 };
 globalThis.HEROI_MAX = 20;
@@ -128,7 +128,7 @@ MELHORIAS.quartel.graus = [['Dano e vida +10%', 'Damage and health +10%', 'Daño
 
 globalThis.xpDaFase = (fase, venceu) => Math.round((60 + fase * 25) * (venceu ? 1 : .35)); // heróis no banco ganham metade
 
-globalThis.MODOS = { normal: { vida: 1, vidas: 20 }, heroico: { vida: 1.2, vidas: 6 }, infinito: { vida: 1, vidas: 20 } };
+globalThis.MODOS = { novato: { vida: .65, vidas: 20 }, normal: { vida: 1, vidas: 20 }, heroico: { vida: 1.2, vidas: 6 }, infinito: { vida: 1, vidas: 20 } };
 globalThis.estrelasPor = (vidas, max) => vidas >= max * .9 ? 3 : vidas >= max * .5 ? 2 : 1;
 
 // q(e) devolve o quanto já foi feito; meta é o necessário. e = estatísticas calculadas em app.js

@@ -284,7 +284,7 @@ globalThis.Partida = class {
     for (const p of this.pocas) { p.t -= dt; for (const e of this.noRaio(p.x, p.y, p.r, true)) if (!e.I.semveneno) { if (!(e.venT > 0) || p.dps >= e.ven) { e.ven = p.dps; e.venOuro = p.ouro; e.contagio = p.contagio; e.venTorre = p.torre; } e.venT = 1.2; } }
     const vivo = o => !o.fora; this.tiros = this.tiros.filter(vivo); this.pocas = this.pocas.filter(p => p.t > 0); this.inimigos = this.inimigos.filter(vivo); if (this.aliados.some(a => a.fora)) this.aliados = this.aliados.filter(vivo);
     if (this.estado !== 'jogando' || this.fila.length || this.inimigos.length) return;
-    if (this.onda >= this.ondas) { this.estado = 'vitoria'; this.estrelas = estrelasPor(this.vidas, this.vidasMax); this.ev('vitoria', 0, 0); }
+    if (this.onda >= this.ondas) { this.estado = 'vitoria'; this.estrelas = this.modo === 'novato' ? 1 : estrelasPor(this.vidas, this.vidasMax); this.ev('vitoria', 0, 0); }
     else if (this.pronto < Infinity && this.pronto - this.t > 8) this.pronto = this.t + 8; // limpou tudo: a próxima não demora
   }
   passoTiro(s, dt) {
