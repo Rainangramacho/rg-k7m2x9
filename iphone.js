@@ -1,4 +1,5 @@
 // Só na versão para iPhone (instalada pelo Safari). Entra antes dos outros scripts.
+globalThis.TESTES = true; // mostra o Sandbox nos Ajustes. O app Android não tem este arquivo, então lá a opção não existe
 {
   // Música: o iPhone ignora o volume do <audio>, então ele passa por um controle próprio. Um elemento só, para continuar liberado depois do primeiro toque.
   let el, ctx, ganho;
