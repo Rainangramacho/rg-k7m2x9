@@ -139,21 +139,37 @@ globalThis.ALIADOS = {
 
 // Academia: melhorias permanentes, pagas com estrelas. Cada uma tem 4 graus.
 globalThis.CUSTO_GRAU = [1, 2, 3, 4]; globalThis.custoGrau = (id, g) => (ALIADOS[id]?.custo || CUSTO_GRAU)[g];
-const quatro = t => [t, t, t, t], TORRE4 = [['Dano +10%', 'Damage +10%', 'Daño +10%'], ['Alcance +8%', 'Range +8%', 'Alcance +8%'], ['Dano +15%', 'Damage +15%', 'Daño +15%'], ['Custo −12%', 'Cost −12%', 'Coste −12%']];
-const MAGIA4 = [['Efeito +25%', 'Effect +25%', 'Efecto +25%'], ['Recarga −15%', 'Cooldown −15%', 'Recarga −15%'], ['Efeito +25%', 'Effect +25%', 'Efecto +25%'], ['Recarga −20%', 'Cooldown −20%', 'Recarga −20%']];
+const quatro = t => [t, t, t, t], TORRE4 = [['Dano +10%', 'Damage +10%', 'Daño +10%'], ['Alcance +8%', 'Range +8%', 'Alcance +8%'], ['Dano +15%', 'Damage +15%', 'Daño +15%'], ['Preço em ouro −12%', 'Gold price −12%', 'Precio en oro −12%']];
+const magia4 = t => [t, ['Tempo de recarga −15%', 'Recharge time −15%', 'Tiempo de recarga −15%'], t, ['Tempo de recarga −20%', 'Recharge time −20%', 'Tiempo de recarga −20%']];
+const MAGIA4 = { meteoro: magia4(['Dano do fogo +25%', 'Fire damage +25%', 'Daño del fuego +25%']), reforco: magia4(['Vida e dano deles +25%', 'Their health and damage +25%', 'Su vida y daño +25%']), inverno: magia4(['Congela por mais tempo +25%', 'Freezes for longer +25%', 'Congela por más tiempo +25%']) };
+// O que cada melhoria faz de verdade, mostrado na Academia. Torres e aliados usam a própria descrição.
+const EXPLICA = {
+  quartel: ['Os soldados seguram os inimigos na estrada, e o alcance é até onde você pode mandar eles', 'Soldiers hold enemies on the road, and range is how far away you can send them', 'Los soldados frenan a los enemigos en el camino, y el alcance es hasta dónde puedes enviarlos'],
+  meteoro: ['Faz chover fogo no lugar que você tocar, e a recarga é a espera até poder usar de novo', 'Makes fire rain wherever you tap, and recharge is the wait before you can use it again', 'Hace llover fuego donde toques, y la recarga es la espera hasta poder usarlo otra vez'],
+  reforco: ['Chama dois soldados por 22 segundos, e a recarga é a espera até poder chamar de novo', 'Calls two soldiers for 22 seconds, and recharge is the wait before you can call again', 'Llama a dos soldados por 22 segundos, y la recarga es la espera hasta poder llamar otra vez'],
+  inverno: ['Congela os inimigos do mapa inteiro, mas os chefes só ficam parados metade do tempo', 'Freezes enemies all over the map, but bosses only stay frozen for half the time', 'Congela a los enemigos de todo el mapa, pero los jefes solo quedan quietos la mitad del tiempo'],
+  cofres: ['Você começa cada fase com mais ouro, então já dá para construir mais torres antes da primeira onda', 'You start every stage with more gold, so you can build more towers before the first wave', 'Empiezas cada fase con más oro, así puedes construir más torres antes de la primera oleada'],
+  muralha: ['São as vidas do castelo, que você perde quando um inimigo chega até ele. No Heroico são sempre 6', 'These are the castle’s lives, which you lose when an enemy reaches it. Heroic always has 6', 'Son las vidas del castillo, que pierdes cuando un enemigo llega hasta él. En Heroico siempre son 6'],
+  saque: ['Cada inimigo derrotado deixa mais ouro para você gastar nas torres durante a fase', 'Every enemy you defeat leaves more gold to spend on towers during the stage', 'Cada enemigo derrotado deja más oro para gastar en torres durante la fase'],
+  obras: ['Quando você vende uma torre, recebe de volta uma parte maior do ouro que gastou nela', 'When you sell a tower, you get back a bigger part of the gold you spent on it', 'Cuando vendes una torre, recuperas una parte mayor del oro que gastaste en ella'],
+  treino: ['O herói aguenta mais pancada e bate mais forte, e isso vale para qualquer herói que você levar', 'Your hero can take more hits and strikes harder, and it works for any hero you take', 'El héroe aguanta más golpes y pega más fuerte, y sirve para cualquier héroe que lleves'],
+  botas: ['O herói chega mais rápido no lugar que você tocar, e isso vale para qualquer herói que você levar', 'Your hero gets to where you tap faster, and it works for any hero you take', 'El héroe llega más rápido al lugar que toques, y sirve para cualquier héroe que lleves'],
+  golpes: ['O herói dá mais golpes por segundo, e isso vale para qualquer herói que você levar', 'Your hero lands more hits per second, and it works for any hero you take', 'El héroe da más golpes por segundo, y sirve para cualquier héroe que lleves'],
+};
 globalThis.MELHORIAS = {
   ...Object.fromEntries(Object.keys(TORRES).map(id => [id, { grupo: 'torres', nome: TORRES[id].nome, graus: TORRE4 }])),
-  ...Object.fromEntries(Object.keys(MAGIAS).map(id => [id, { grupo: 'reino', nome: MAGIAS[id].nome, graus: MAGIA4 }])),
+  ...Object.fromEntries(Object.keys(MAGIAS).map(id => [id, { grupo: 'reino', nome: MAGIAS[id].nome, graus: MAGIA4[id] }])),
   ...Object.fromEntries(Object.keys(ALIADOS).map(id => [id, { grupo: 'aliados', nome: ALIADOS[id].nome, graus: [['Entra para o time', 'Joins your team', 'Se une al equipo'], id === 'curandeira' ? ['Cura +30%', 'Healing +30%', 'Cura +30%'] : id === 'ferreiro' ? ['Ajuda nas torres +30%', 'Tower boost +30%', 'Ayuda a torres +30%'] : ['Dano +30%', 'Damage +30%', 'Daño +30%'], ['Mais rápido +20%', 'Speed +20%', 'Más rápido +20%'], id === 'curandeira' ? ['Cura +40%', 'Healing +40%', 'Cura +40%'] : id === 'ferreiro' ? ['Ajuda nas torres +40%', 'Tower boost +40%', 'Ayuda a torres +40%'] : ['Dano +40%', 'Damage +40%', 'Daño +40%']] }])),
-  cofres: { grupo: 'reino', nome: ['Cofres Reais', 'Royal Vault', 'Arcas Reales'], graus: quatro(['Ouro inicial +25', 'Starting gold +25', 'Oro inicial +25']) },
-  muralha: { grupo: 'reino', nome: ['Muralhas', 'Walls', 'Murallas'], graus: quatro(['Vidas +2', 'Lives +2', 'Vidas +2']) },
-  saque: { grupo: 'reino', nome: ['Saque', 'Plunder', 'Saqueo'], graus: quatro(['Ouro dos inimigos +4%', 'Enemy gold +4%', 'Oro de enemigos +4%']) },
-  obras: { grupo: 'reino', nome: ['Mestres de Obras', 'Master Builders', 'Maestros de Obras'], graus: quatro(['Venda de torres +7%', 'Tower resale +7%', 'Venta de torres +7%']) },
+  cofres: { grupo: 'reino', nome: ['Cofres Reais', 'Royal Vault', 'Arcas Reales'], graus: quatro(['Ouro no começo da fase +25', 'Gold at stage start +25', 'Oro al empezar la fase +25']) },
+  muralha: { grupo: 'reino', nome: ['Muralhas', 'Walls', 'Murallas'], graus: quatro(['Vidas do castelo +2', 'Castle lives +2', 'Vidas del castillo +2']) },
+  saque: { grupo: 'reino', nome: ['Saque', 'Plunder', 'Saqueo'], graus: quatro(['Ouro por inimigo +4%', 'Gold per enemy +4%', 'Oro por enemigo +4%']) },
+  obras: { grupo: 'reino', nome: ['Mestres de Obras', 'Master Builders', 'Maestros de Obras'], graus: quatro(['Ouro de volta na venda +7%', 'Gold back when selling +7%', 'Oro de vuelta al vender +7%']) },
   treino: { grupo: 'reino', nome: ['Treino do Herói', 'Hero Training', 'Entrenar al Héroe'], graus: quatro(['Vida e dano do herói +12%', 'Hero health and damage +12%', 'Vida y daño del héroe +12%']) },
   botas: { grupo: 'reino', nome: ['Botas do Herói', 'Hero Boots', 'Botas del Héroe'], graus: quatro(['O herói anda 12% mais rápido', 'Hero moves 12% faster', 'El héroe anda 12% más rápido']) },
   golpes: { grupo: 'reino', nome: ['Golpes Rápidos', 'Swift Strikes', 'Golpes Rápidos'], graus: quatro(['O herói ataca 8% mais rápido', 'Hero attacks 8% faster', 'El héroe ataca 8% más rápido']) },
 };
-MELHORIAS.quartel.graus = [['Dano e vida +10%', 'Damage and health +10%', 'Daño y vida +10%'], TORRE4[1], ['Dano e vida +15%', 'Damage and health +15%', 'Daño y vida +15%'], TORRE4[3]];
+MELHORIAS.quartel.graus = [['Dano e vida deles +10%', 'Their damage and health +10%', 'Su daño y vida +10%'], TORRE4[1], ['Dano e vida deles +15%', 'Their damage and health +15%', 'Su daño y vida +15%'], TORRE4[3]];
+for (const id in MELHORIAS) MELHORIAS[id].desc = EXPLICA[id] || (TORRES[id] || ALIADOS[id]).desc;
 
 globalThis.xpDaFase = (fase, venceu) => Math.round((60 + fase * 25) * (venceu ? 1 : .35)); // heróis no banco ganham metade
 

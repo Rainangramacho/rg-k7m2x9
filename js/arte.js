@@ -21,11 +21,11 @@ const TEMAS = [
   { chao: '#dfeaf1', claro: '#f3f9fc', escuro: '#c5d6e2', estrada: '#b4b9c4', trilha: '#9ea5b3', borda: '#76819a', pedra: '#9fb0c2', folha: ['#3f7470', '#4d8580', '#345f60'], tronco: '#5e4a43' },
   { chao: '#ebc987', claro: '#f5dba4', escuro: '#d9b06b', estrada: '#c4935a', trilha: '#b07f49', borda: '#86592f', pedra: '#cfa673', folha: ['#5c9a4d', '#6fae58', '#4b8443'], tronco: '#8d6238' },
   { chao: '#5b4543', claro: '#6b5350', escuro: '#4a3636', estrada: '#a08070', trilha: '#8b6b5d', borda: '#33211f', pedra: '#4d4248', folha: ['#3a2b2c', '#463436', '#2f2224'], tronco: '#3a2826' },
-  { chao: '#f0dcaa', claro: '#7fd6d0', escuro: '#f9ecc8', estrada: '#c08d58', trilha: '#a87645', borda: '#6f4a2a', pedra: '#b8a48a', folha: ['#3f9a58', '#52b066', '#348a4c'], tronco: '#a0713f' },
+  { chao: '#f0dcaa', claro: '#f8e9c4', escuro: '#e4cc96', estrada: '#c08d58', trilha: '#a87645', borda: '#6f4a2a', pedra: '#b8a48a', folha: ['#3f9a58', '#52b066', '#348a4c'], tronco: '#a0713f' },
   { chao: '#4a4668', claro: '#565178', escuro: '#3c3858', estrada: '#8d86a6', trilha: '#77708f', borda: '#2a2640', pedra: '#77728e', folha: ['#6a4a8c', '#7a589c', '#573c78'], tronco: '#2f2740' },
 ];
 const arvore = (g, reg, r) => {
-  const T = TEMAS[reg], v = r(), s = .85 + r() * .35; g.save(); g.scale(s, s); ci(g, '#00000030', 4, 2, 27, 10, 0);
+  const T = TEMAS[reg], v = r(), s = .85 + r() * .35; if (reg === 4 && v < .4) { vulcao(g, .6 + v * .3); return; } g.save(); g.scale(s, s); ci(g, '#00000030', 4, 2, 27, 10, 0);
   if (reg === 5) { li(g, T.tronco, 'M0 0Q8 -26 -3 -52', 7); li(g, tom(T.tronco, -.25), 'M1 -10L6 -11M3 -20L8 -21M2 -31L7 -32M0 -41L4 -42', 1.6, 0); for (const a of [-3.1, -2.4, -1.5, -.7, 0, .5, 2.7]) { const x = Math.cos(a) * 32, y = Math.sin(a) * 17; sv(g, T.folha[a < -1.2 && a > -2.6 ? 1 : a > .2 ? 2 : 0], `M-3 -53Q${-3 + x * .6} ${-68 + y} ${-3 + x} ${-46 + y * .6}Q${-3 + x * .5} ${-54 + y * .5} -3 -53Z`, 2); } for (const [x, y] of [[-8, -48], [1, -47], [-4, -44]]) ci(g, '#7a4a2a', x, y, 4, 4, 2); }
   else if (reg === 6) { li(g, T.tronco, 'M0 0Q-4 -14 1 -28L-14 -44M1 -28L15 -42M0 -20L13 -24', 6); if (v < .7) { const c = T.folha[Math.floor(v * 4)]; sv(g, c, 'M-28 -40c-3-13 9-20 16-17c3-13 22-13 26-1c12-1 16 13 9 20c-8 6-14 3-20 1c-9 5-26 6-31-3Z'); sv(g, tom(c, .2), 'M-21 -44c0-8 8-11 13-9c3-7 12-8 16-3c-7 1-10 5-12 8c-6-1-12 1-17 4Z', 0); } else { li(g, T.tronco, 'M-14 -44L-20 -54M15 -42L22 -52M1 -28V-50', 4); ci(g, '#ffe46b', 13, -47, 1.4, 1.8, 0); ci(g, '#ffe46b', 17, -47, 1.4, 1.8, 0); } }
   else if (reg === 0) { bx(g, T.tronco, -5, -22, 10, 24, 3); const c = T.folha[Math.floor(v * 3)]; sv(g, c, 'M-27 -30c-6-14 6-24 14-22c2-16 24-18 29-3c14-1 18 14 11 24c-6 9-18 7-24 5c-10 6-25 5-30-4Z'); sv(g, tom(c, .2), 'M-20 -36c-1-9 8-14 13-12c3-9 14-10 18-4c-8 0-12 5-14 10c-7-1-12 1-17 6Z', 0); if (v > .75) for (const [x, y] of [[-12, -30], [4, -38], [14, -28]]) ci(g, '#d8463a', x, y, 3.5, 3.5, 1.5); }
@@ -36,6 +36,7 @@ const arvore = (g, reg, r) => {
 };
 const pedra = (g, reg, r) => {
   const c = TEMAS[reg].pedra, v = r(); ci(g, '#00000030', 3, 3, 29, 10, 0);
+  if (reg === 4 && v > .35) { vulcao(g, .62 + v * .16); return; }
   if (reg === 5 && v > .45) { const barril = (x, y) => { sv(g, '#a9713c', `M${x - 11} ${y}Q${x - 16} ${y - 15} ${x - 11} ${y - 29}H${x + 11}Q${x + 16} ${y - 15} ${x + 11} ${y}Z`); li(g, '#5c5f6b', `M${x - 13} ${y - 8}H${x + 13}M${x - 13} ${y - 21}H${x + 13}`, 3, 0); ci(g, '#7b5232', x, y - 29, 11, 4, 2.2); }; if (v > .72) { barril(-10, 0); barril(13, 4); } else { sv(g, '#8a5a30', 'M-22 3V-12H22V3Z'); sv(g, '#a9713c', 'M-22 -12Q-22 -27 0 -27Q22 -27 22 -12Z'); for (const [x, y] of [[-10, -15], [0, -17], [10, -15]]) ci(g, '#ffd24a', x, y, 5, 4, 1.8); bx(g, '#e7b53c', -4, -12, 8, 8, 1, 2); } return; } // barris ou baú
   if (reg === 6 && v > .4) { if (v > .7) { sv(g, c, 'M-15 3V-24Q-15 -39 0 -39Q15 -39 15 -24V3Z'); li(g, tom(c, -.3), 'M0 -31V-14M-6 -25H6', 3, 0); li(g, tom(c, .25), 'M-11 -2V-24Q-10 -34 -2 -35', 2, 0); } else { bx(g, c, -5, -40, 11, 43, 2); bx(g, c, -17, -31, 35, 10, 2); li(g, tom(c, .25), 'M-3 0V-37', 2, 0); } sv(g, '#3c3858', 'M-22 4Q-10 -4 0 -1Q12 -5 23 4Z', 0); return; } // lápides
   if (reg === 3 && v > .5) { bx(g, c, -12, -34, 22, 36, 2); bx(g, tom(c, .2), -16, -40, 30, 9, 2); li(g, tom(c, -.25), 'M-5 -28V-4M4 -28V-4', 1.5, 0); return; } // coluna quebrada
@@ -43,15 +44,59 @@ const pedra = (g, reg, r) => {
   sv(g, c, 'M-26 2L-22 -16L-8 -27L9 -24L22 -13L27 2Q0 9 -26 2Z'); sv(g, tom(c, .25), 'M-20 -14L-8 -25L8 -22L0 -13Z', 0); sv(g, tom(c, -.18), 'M9 -23L21 -13L26 1L10 3L4 -10Z', 0);
   if (reg === 4) { li(g, '#ff8b33', 'M-14 -3L-6 -11L1 -5L9 -14', 2.5, 0); brilho(g, -2, -7, 24, '#ff6a1f', .45); } if (reg === 2) sv(g, '#fff', 'M-22 -15L-8 -27L9 -24L19 -15Q10 -12 4 -17Q-6 -10 -12 -15Z', 0);
 };
+const vulcao = (g, k) => em(g, 0, 6, 0, k, () => {
+  ci(g, '#00000040', 4, 0, 66, 15, 0); sv(g, '#54403f', 'M-62 0Q-36 -20 -20 -76Q0 -84 20 -76Q36 -22 62 0Q0 16 -62 0Z', 3); sv(g, '#6d5552', 'M-52 -3Q-31 -24 -18 -73L-7 -70Q-14 -30 -26 0Z', 0); sv(g, '#3f2e2f', 'M19 -74Q34 -24 58 0Q42 6 28 7Q26 -30 11 -71Z', 0);
+  ci(g, '#2b1a1a', 0, -76, 20, 7, 2.6); ci(g, '#ff7a1f', 0, -75, 15, 4.6, 0); ci(g, '#ffd24a', 0, -74.5, 8, 2.4, 0);
+  sv(g, '#e2431a', 'M-11 -73Q-9 -52 -15 -36Q-19 -24 -10 -22Q-3 -26 -5 -44Q-3 -52 0 -44Q-1 -18 6 -6Q14 -2 14 -12Q8 -34 11 -73Q0 -66 -11 -73Z', 2); sv(g, '#ffa62b', 'M-7 -70Q-6 -50 -12 -33Q-8 -40 -4 -58Q2 -58 4 -40Q4 -22 9 -13Q6 -34 7 -70Q0 -66 -7 -70Z', 0); brilho(g, 0, -80, 34, '#ffb04a', .45);
+});
+// ---- mar e lava ----
+const LIQ = { 5: [['#e0c68a', .36], ['#fbfffd', .47], ['#8be5de', .54], ['#54cadd', .74], ['#36a9d2', .95]], 4: [['#251514', .34], ['#ffc552', .47], ['#ff8d2a', .54], ['#ec5b1d', .72], ['#cc3b19', .94]] }; // cor e a partir de quanto do campo ela aparece
+const naEstrada = (mapa, x, y) => mapa.estrada.has(x + ',' + y) || ((x < 0 || y < 0 || x >= COLUNAS || y >= LINHAS) && mapa.vias.some(v => { const [p, q] = v.cantos; return p[0] === q[0] ? x === p[0] && (y - p[1]) * (y - q[1]) <= 0 : y === p[1] && (x - p[0]) * (x - q[0]) <= 0; }));
+// Casas cobertas: tudo fora do mapa e, dentro dele, os obstáculos juntos ou encostados na borda. Não muda onde dá para construir.
+const liquido = mapa => mapa.liq ??= (() => {
+  const S = new Map(); if (!LIQ[mapa.regiao]) return S; const r = sorteador(mapa.fase * 97 + 3), por = (x, y) => S.set(x + ',' + y, { cx: x, cy: y, x: (x + .5) * CASA + (r() - .5) * 18, y: (y + .5) * CASA + (r() - .5) * 18, s: r() }), vistos = new Set(), bom = (x, y) => { const o = mapa.obst.get(x + ',' + y); return o === 'arvore' || o === 'pedra'; };
+  for (let y = -5; y < LINHAS + 5; y++) for (let x = -10; x < COLUNAS + 10; x++) {
+    if (x < 0 || y < 0 || x >= COLUNAS || y >= LINHAS) { if (!naEstrada(mapa, x, y)) por(x, y); continue; } if (!bom(x, y) || vistos.has(x + ',' + y)) continue;
+    const L = [[x, y]]; let borda = false; vistos.add(x + ',' + y); for (const [a, b] of L) { if (!a || !b || a === COLUNAS - 1 || b === LINHAS - 1) borda = true; for (const [i, j] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const k = (a + i) + ',' + (b + j); if (bom(a + i, b + j) && !vistos.has(k)) { vistos.add(k); L.push([a + i, b + j]); } } }
+    if (borda || L.length > 2) for (const [a, b] of L) por(a, b);
+  }
+  return S;
+})();
+// Espalha as casas cobertas numa grade fina, borra e pinta cada faixa pelo contorno, para a margem sair toda arredondada
+const pintarLiquido = (g, mapa) => {
+  const S = liquido(mapa); if (!S.size) return; const Q = 10, n = CASA / Q, X0 = -9, Y0 = -4, W = (COLUNAS + 18) * n, H = (LINHAS + 8) * n; let F = new Float32Array(W * H);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (S.has((Math.floor(x / n) + X0) + ',' + (Math.floor(y / n) + Y0))) F[y * W + x] = 1;
+  const borra = (dx, dy) => { const D = new Float32Array(W * H); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { let t = 0; for (let k = -3; k <= 3; k++) t += F[Math.max(0, Math.min(H - 1, y + k * dy)) * W + Math.max(0, Math.min(W - 1, x + k * dx))]; D[y * W + x] = t / 7; } F = D; };
+  for (let i = 0; i < 2; i++) { borra(1, 0); borra(0, 1); }
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const v = F[y * W + x]; if (v > .02 && v < .98) F[y * W + x] = v + .07 * Math.sin(x * .43 + mapa.fase) * Math.sin(y * .39 + mapa.fase * 2); }
+  const px = x => (x + .5) * Q + X0 * CASA, py = y => (y + .5) * Q + Y0 * CASA;
+  for (const [cor, l] of LIQ[mapa.regiao]) {
+    g.beginPath(); for (let y = 0; y < H - 1; y++) for (let x = 0; x < W - 1; x++) {
+      const c = [[x, y], [x + 1, y], [x + 1, y + 1], [x, y + 1]], f = c.map(([a, b]) => F[b * W + a] - l), k = f.filter(v => v > 0).length; if (!k) continue;
+      if (k === 4) { let u = x + 1; while (u < W - 1 && F[y * W + u + 1] > l && F[(y + 1) * W + u + 1] > l) u++; g.rect(px(x) - .4, py(y) - .4, (u - x) * Q + .8, Q + .8); x = u - 1; continue; }
+      let q = 0; for (let i = 0; i < 4; i++) { const j = (i + 1) % 4, [a, b] = c[i], [d, e] = c[j]; if (f[i] > 0) { q++ ? g.lineTo(px(a), py(b)) : g.moveTo(px(a), py(b)); } if (f[i] > 0 !== f[j] > 0) { const t = f[i] / (f[i] - f[j]), X = px(a + (d - a) * t), Y = py(b + (e - b) * t); q++ ? g.lineTo(X, Y) : g.moveTo(X, Y); } } g.closePath();
+    }
+    g.fillStyle = cor; g.fill(); g.strokeStyle = cor; g.lineWidth = .8; g.lineJoin = 'round'; g.stroke();
+  }
+};
+const onda = (g, x, y, k = 1) => li(g, '#e9fbffcc', `M${x - 13 * k} ${y}Q${x - 6 * k} ${y - 7 * k} ${x} ${y}Q${x + 6 * k} ${y - 7 * k} ${x + 13 * k} ${y}`, 2.4, 0);
+const navio = g => { ci(g, '#ffffff66', 0, 4, 48, 9, 0); li(g, '#6b4a30', 'M-4 -12V-72M20 -12V-52', 3.6, 2); sv(g, '#f3ead6', 'M-30 -62Q-20 -44 -28 -26H20Q28 -44 18 -62Z'); sv(g, '#2a2430', 'M12 -48Q18 -36 13 -24H36Q40 -36 34 -48Z', 2); ci(g, '#2a1a16', -5, -46, 7, 6.4, 0); for (const x of [-7.6, -2.6]) ci(g, '#f3ead6', x, -46, 1.7, 1.9, 0); sv(g, '#b8352c', 'M-4 -72L14 -67L-4 -61Z', 2); sv(g, '#8a5a30', 'M-44 -18H46Q42 4 28 6H-24Q-40 2 -44 -18Z', 3); li(g, '#c98f4e', 'M-38 -11H40', 3, 0); for (const x of [-20, 0, 20]) ci(g, '#2a1a16', x, -3, 3, 3, 0); };
+// o que fica dentro do mar ou da lava; r vem do sorteio do mapa
+const naAgua = (g, reg, r, aberto) => {
+  const v = r();
+  if (reg === 5) { if (aberto && v < .08) navio(g); else if (v < .2) { ci(g, '#fbfffd', 0, 4, 31, 14, 0); ci(g, '#f0dcaa', 0, 2, 26, 11, 0); arvore(g, 5, r); } else if (v < .32) { ci(g, '#ffffffaa', 0, 2, 25, 9, 0); sv(g, '#8d8478', 'M-18 2L-14 -13L-3 -19L9 -14L18 1Q0 8 -18 2Z'); sv(g, '#b3a998', 'M-12 -12L-3 -18L5 -14L-4 -7Z', 0); } else { onda(g, (r() - .5) * 30, (r() - .5) * 26); if (v > .7) onda(g, (r() - .5) * 40, 16, .7); } return; }
+  if (aberto && v < .5) { ci(g, '#251514', 0, 6, 72, 20, 0); vulcao(g, 1 + r() * .25); } else if (v < .16) { ci(g, '#ff8d2a', 0, 4, 28, 10, 0); sv(g, '#4a3636', 'M-20 3L-15 -14L-5 -24L7 -17L19 2Q0 9 -20 3Z'); sv(g, '#6b5350', 'M-14 -12L-5 -23L2 -17L-5 -9Z', 0); }
+  else { li(g, '#ff9a35', `M${-34 + r() * 10} ${r() * 20 - 10}Q-14 ${r() * 36 - 18} 0 ${r() * 16 - 8}T${26 + r() * 10} ${r() * 24 - 12}`, 4.5, 0); if (v < .5) for (let i = 0; i < 2; i++) em(g, (r() - .5) * 44, (r() - .5) * 34, 0, .8 + r() * .6, () => { sv(g, '#5a1f18', 'M-15 -1L-6 -6L9 -5L16 1L5 6L-10 5Z', 0); sv(g, '#7c3022', 'M-11 -1L-5 -5L7 -4L3 0Z', 0); }); }
+};
 const enfeite = (g, reg, r) => { // detalhes pequenos no chão
   const v = r(), T = TEMAS[reg];
-  if (reg === 5) { if (v < .3) { ci(g, '#6fd0cc', 0, 0, 20, 8, 0); li(g, '#ffffffaa', 'M-10 -2Q-5 -5 0 -2T10 -2', 2, 0); } else if (v < .5) sv(g, '#e8705a', 'M0 -8L2 -2.5L8 -2L3.5 1.5L5 7L0 4L-5 7L-3.5 1.5L-8 -2L-2 -2.5Z', 1.4); else if (v < .7) { sv(g, '#fff2e2', 'M-7 3Q-7 -7 0 -7Q7 -7 7 3Z', 1.4); li(g, '#e0a88a', 'M0 -5V2M-3 -4L-4 2M3 -4L4 2', 1.2, 0); } else li(g, '#dcc48c', 'M-14 0Q-7 -5 0 0T14 0', 2.4, 0); return; }
+  if (reg === 5) { if (v < .16) sv(g, '#e8705a', 'M0 -8L2 -2.5L8 -2L3.5 1.5L5 7L0 4L-5 7L-3.5 1.5L-8 -2L-2 -2.5Z', 1.4); else if (v < .32) { sv(g, '#fff2e2', 'M-7 3Q-7 -7 0 -7Q7 -7 7 3Z', 1.4); li(g, '#e0a88a', 'M0 -5V2M-3 -4L-4 2M3 -4L4 2', 1.2, 0); } else if (v < .5) li(g, '#8fae5a', 'M-6 0Q-8 -7 -12 -8M0 0V-11M6 0Q8 -7 12 -8', 2.2, 0); else li(g, '#d9bf85', 'M-14 0Q-7 -5 0 0T14 0', 2.4, 0); return; }
   if (reg === 6) { if (v < .5) li(g, '#7a6f9e', 'M-6 0Q-8 -7 -12 -8M0 0V-11M6 0Q8 -7 12 -8', 2.2, 0); else if (v < .62) { ci(g, '#d9d2c4', 0, -4, 5, 4.6, 1.4); for (const x of [-1.6, 2]) ci(g, tinta, x, -4, 1.2, 1.5, 0); } else if (v < .8) { bx(g, '#d9cfe8', -2, -7, 4, 8, 1, 1); sv(g, '#a45ad0', 'M-7 -6Q-6 -14 0 -14Q6 -14 7 -6Z', 1.4); brilho(g, 0, -9, 15, '#c88aff', .5); } else ci(g, T.escuro, 0, 0, 14, 5, 0); return; }
   if (reg === 0) { if (v < .5) li(g, T.escuro, 'M-5 0L-7 -8M0 0V-10M5 0L7 -7', 2.4, 0); else { const c = ['#fff', '#f7d34c', '#e86f8e'][Math.floor(r() * 3)]; for (const a of [0, 1.57, 3.14, 4.71]) ci(g, c, Math.cos(a) * 3.4, Math.sin(a) * 3, 2.6, 2.6, 0); ci(g, '#e8a02f', 0, 0, 2, 2, 0); } }
   else if (reg === 1) { if (v < .6) li(g, '#6fa35f', 'M-6 0Q-8 -7 -12 -8M0 0V-11M6 0Q8 -7 12 -8', 2.2, 0); else ci(g, '#d5e87a', 0, 0, 2.2, 2.2, 0); }
   else if (reg === 2) { if (v < .6) ci(g, '#ffffff', 0, 0, 16, 5, 0); else sv(g, '#a9d8ef', 'M-6 0L-3 -12L1 -2L5 -9L7 0Z', 1.5); }
   else if (reg === 3) { if (v < .6) li(g, T.escuro, 'M-14 0Q-7 -5 0 0T14 0', 2.4, 0); else if (v < .75) { li(g, '#f4ecd8', 'M-8 2L8 -3M-9 0L-7 4M8 -5L10 -1', 3, 1); } else ci(g, T.pedra, 0, 0, 5, 3.5, 1.5); }
-  else if (v < .45) { li(g, '#ff8a2b', 'M-14 2L-5 -3L2 3L12 -2', 3, 0); brilho(g, 0, 0, 20, '#ff6a1f', .35); } else ci(g, '#3d2c2c', 0, 0, 6, 3.6, 0);
+  else if (v < .2) { li(g, '#2b1a1a', 'M-20 5L-9 -2L-1 3L9 -4L20 0M-9 -2L-13 -10M9 -4L13 5', 5, 0); li(g, '#ff7a24', 'M-16 3L-9 -2L-1 3L9 -4L15 -2', 1.8, 0); } else if (v < .5) li(g, '#3a2828', 'M-12 3L-4 -2L3 2L11 -3', 2.2, 0); else ci(g, '#3d2c2c', 0, 0, 6, 3.6, 0);
 };
 const tocha = g => { ci(g, '#00000035', 2, 3, 18, 7, 0); li(g, '#6b4a30', 'M0 2V-34', 6); bx(g, '#8f98a8', -8, -42, 16, 10, 2, 2.4); };
 const caminho = (g, via) => { g.beginPath(); const p = via.pts; g.moveTo(p[0].x, p[0].y); for (let i = 1; i < p.length; i += 2) g.lineTo(p[i].x, p[i].y); g.lineTo(p.at(-1).x, p.at(-1).y); };
@@ -61,6 +106,7 @@ const fundo = (g, w, h, v, mapa) => {
   const reg = mapa.regiao, T = TEMAS[reg], r = sorteador(mapa.fase * 31 + 7); g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = T.chao; g.fillRect(0, 0, w, h); g.setTransform(v.e, 0, 0, v.e, v.x, v.y);
   const x0 = Math.floor(-v.x / v.e / CASA) - 1, x1 = Math.ceil((w - v.x) / v.e / CASA) + 1, y0 = Math.floor(-v.y / v.e / CASA) - 1, y1 = Math.ceil((h - v.y) / v.e / CASA) + 2;
   for (let i = 0; i < 90; i++) { g.globalAlpha = .45; g.fillStyle = i % 2 ? T.claro : T.escuro; g.beginPath(); g.ellipse((x0 + r() * (x1 - x0)) * CASA, (y0 + r() * (y1 - y0)) * CASA, 40 + r() * 120, 22 + r() * 50, r() * 3, 0, TAU); g.fill(); } g.globalAlpha = 1;
+  pintarLiquido(g, mapa); const liq = liquido(mapa);
   // casas livres levemente marcadas, para saber onde dá para construir
   for (let y = 0; y < LINHAS; y++) for (let x = 0; x < COLUNAS; x++) { const k = x + ',' + y; if (mapa.estrada.has(k) || mapa.obst.has(k)) continue; g.fillStyle = (x + y) % 2 ? '#ffffff12' : '#00000010'; g.beginPath(); g.roundRect(x * CASA + 3, y * CASA + 3, CASA - 6, CASA - 6, 14); g.fill(); }
   g.lineJoin = g.lineCap = 'round';
@@ -69,8 +115,8 @@ const fundo = (g, w, h, v, mapa) => {
   const itens = [];
   for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
     const k = x + ',' + y, dentro = x >= 0 && y >= 0 && x < COLUNAS && y < LINHAS, px = (x + .5) * CASA, py = (y + .5) * CASA, o = mapa.obst.get(k), a = r(), b = r(), c = r();
-    const naVia = mapa.estrada.has(k) || (!dentro && mapa.vias.some(v => { const [p, q] = v.cantos; return p[0] === q[0] ? x === p[0] && (y - p[1]) * (y - q[1]) <= 0 : y === p[1] && (x - p[0]) * (x - q[0]) <= 0; }));
-    if (naVia) continue;
+    if (naEstrada(mapa, x, y)) continue; const agua = liq.get(k);
+    if (agua) { let n = 0; for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) n += liq.has((x + i) + ',' + (y + j)); itens.push([agua.x, agua.y, (g, reg, r) => naAgua(g, reg, r, n > 8 && (x + 2 * y) % 5 === 0)]); continue; }
     if (o === 'arvore' || (!dentro && a < .62)) itens.push([px + (b - .5) * 14, py + 20 + (c - .5) * 10, arvore]); else if (o === 'pedra' || (!dentro && a < .72)) itens.push([px, py + 14, pedra]); else if (o === 'tocha') itens.push([px, py + 20, tocha]);
     else if (o !== 'castelo') for (let i = 0; i < 2; i++) { const ex = px + (r() - .5) * 64, ey = py + (r() - .5) * 60; if (r() < .6) itens.unshift([ex, ey, enfeite]); }
   }
@@ -257,5 +303,5 @@ const icone = (c, nome) => {
   else if (t === 'gente') { const s = escala(id), e = Math.min(w, h) / ((['dragao', 'wyvern', 'kraken'].includes(id) ? 88 : 66) * s); g.scale(e, e); g.translate(0, (id === 'dragao' ? 30 : 26) * s); figura(g, id, .1); }
   else { const e = Math.min(w, h) / 44; g.scale(e, e); ICONES[t]?.(g); }
 };
-globalThis.Arte = { fundo, castelo, torre, topo, figura, quadro, quadroTorre, QUADROS, icone, brilho, TEMAS, ICONES, tom, alturaT, arvore, pedra, li, sv, ci, bx, em, escala, canvas, ajustar(e) { if (Math.abs(e - escalaTela) > .001) { escalaTela = e; folhas.clear(); } } };
+globalThis.Arte = { fundo, castelo, torre, topo, figura, quadro, quadroTorre, QUADROS, icone, brilho, TEMAS, ICONES, tom, alturaT, liquido, arvore, pedra, li, sv, ci, bx, em, escala, canvas, ajustar(e) { if (Math.abs(e - escalaTela) > .001) { escalaTela = e; folhas.clear(); } } };
 }

@@ -92,3 +92,5 @@ aside { width: 270px; flex: none; display: flex; flex-direction: column; gap: 7p
 @media (max-width: 760px) { .abas { gap: 4px; } .abas button { width: 40px; } }
 .sobre ~ ol li { min-height: 25px; padding: 1px 10px; } .tit:has(+ .sobre) .ic { width: 40px; height: 40px; }
 @media (max-width: 700px) { .trocas button { min-height: 25px; font-size: 16px; padding: 3px 6px; } .aliados button { font-size: 9.5px; } .aliados .ic { width: 34px; height: 34px; } .duas > div { gap: 6px; } }
+.tit > div { min-width: 0; } .tit > div h3 { margin: 0; } .vale { display: flex; flex-direction: column; font-size: 12px; line-height: 1.2; } .acad .rolar > h3:first-child { margin-top: 0; }
+.acad aside { gap: 5px; } .acad aside ol { gap: 3px; } .acad .sobre ~ ol li { min-height: 23px; font-size: 13px; } .acad .sobre { font-size: 12.5px; line-height: 1.2; } .acad aside .grande { min-height: 42px; padding-top: 5px; padding-bottom: 5px; }

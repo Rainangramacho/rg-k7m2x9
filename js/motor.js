@@ -36,6 +36,8 @@ globalThis.montarMapa = (desenho, fase, regiao) => {
     if (Math.abs(x - fim[0]) <= 1 && Math.abs(y - fim[1]) <= 1) obst.set(k, 'castelo'); // espaço do castelo
     else if (v < (perto(x, y) ? .1 : .3)) obst.set(k, r() < .65 ? 'arvore' : 'pedra');
   }
+  // ilhas e terras de fogo: o canto longe da estrada vira mar ou lava, porque dali nenhuma torre ajudaria
+  if (regiao === 4 || regiao === 5) for (let y = 0; y < LINHAS; y++) for (let x = 0; x < COLUNAS; x++) { let longe = true; for (let a = -2; a < 3; a++) for (let b = -2; b < 3; b++) if (estrada.has((x + a) + ',' + (y + b))) longe = false; if (longe && !obst.has(x + ',' + y)) obst.set(x + ',' + y, 'pedra'); }
   const tochas = []; if (regiao === 6) { // de noite, as torres longe das tochas enxergam menos
     const L = []; for (let y = 1; y < LINHAS; y++) for (let x = 0; x < COLUNAS; x++) { const k = x + ',' + y; if (!estrada.has(k) && obst.get(k) !== 'castelo' && perto(x, y)) L.push([r() - (obst.has(k) ? 1 : 0), x, y]); }
     for (const [, x, y] of L.sort((a, b) => a[0] - b[0])) if (tochas.length < 3 && tochas.every(t => Math.hypot(t.cx - x, t.cy - y) > 4.6) && Math.hypot(fim[0] - x, fim[1] - y) > 3) { obst.set(x + ',' + y, 'tocha'); tochas.push({ cx: x, cy: y, x: (x + .5) * C, y: (y + .5) * C }); }
