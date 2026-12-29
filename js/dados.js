@@ -189,6 +189,27 @@ globalThis.xpDaFase = (fase, venceu) => Math.round((60 + fase * 25) * (venceu ? 
 globalThis.MODOS = { novato: { vida: .65, vidas: 20 }, normal: { vida: 1, vidas: 20 }, heroico: { vida: 1.2, vidas: 6 }, infinito: { vida: 1, vidas: 20 } };
 globalThis.estrelasPor = (vidas, max) => vidas >= max * .9 ? 3 : vidas >= max * .5 ? 2 : 1;
 
+// Tesouro do Reino: quem vence gastando pouco ganha Coroas. sobra = parte do ouro gerado na fase que não foi gasta.
+globalThis.coroasPor = (sobra, modo) => { const n = sobra >= .5 ? 3 : sobra >= .35 ? 2 : sobra >= .2 ? 1 : 0; return modo === 'heroico' ? n * 2 : modo === 'novato' ? Math.min(1, n) : n; };
+globalThis.COROAS_FASE = 6; // o máximo de uma fase: 50% de sobra no Heroico
+// Mercado: só aparência, nada aqui muda a força. usa = onde veste (um herói, 'torres' ou 'castelo'). O desenho fica em arte.js.
+globalThis.VISUAIS = {
+  'aldric-ouro': { usa: 'aldric', preco: 12, nome: ['Armadura Dourada', 'Golden Armor', 'Armadura Dorada'] },
+  'aldric-negro': { usa: 'aldric', preco: 18, nome: ['Cavaleiro da Noite', 'Night Knight', 'Caballero de la Noche'] },
+  'liana-inverno': { usa: 'liana', preco: 12, nome: ['Caçadora do Gelo', 'Frost Huntress', 'Cazadora del Hielo'] },
+  'liana-rubra': { usa: 'liana', preco: 18, nome: ['Capuz Rubro', 'Crimson Hood', 'Capucha Carmesí'] },
+  'thorin-magma': { usa: 'thorin', preco: 12, nome: ['Ferreiro do Magma', 'Magma Smith', 'Herrero del Magma'] },
+  'thorin-rei': { usa: 'thorin', preco: 18, nome: ['Rei da Montanha', 'Mountain King', 'Rey de la Montaña'] },
+  'morgana-mar': { usa: 'morgana', preco: 12, nome: ['Feiticeira do Mar', 'Sea Sorceress', 'Hechicera del Mar'] },
+  'morgana-sol': { usa: 'morgana', preco: 18, nome: ['Dama do Sol', 'Lady of the Sun', 'Dama del Sol'] },
+  'torres-negro': { usa: 'torres', preco: 20, nome: ['Gelo Negro', 'Black Ice', 'Hielo Negro'] },
+  'torres-bosque': { usa: 'torres', preco: 25, nome: ['Bosque Antigo', 'Ancient Woods', 'Bosque Antiguo'] },
+  'torres-marmore': { usa: 'torres', preco: 30, nome: ['Mármore Real', 'Royal Marble', 'Mármol Real'] },
+  'castelo-rubro': { usa: 'castelo', preco: 15, nome: ['Castelo Rubro', 'Crimson Castle', 'Castillo Carmesí'] },
+  'castelo-noite': { usa: 'castelo', preco: 20, nome: ['Fortaleza da Noite', 'Night Fortress', 'Fortaleza de la Noche'] },
+  'castelo-ouro': { usa: 'castelo', preco: 25, nome: ['Palácio Dourado', 'Golden Palace', 'Palacio Dorado'] },
+};
+
 // q(e) devolve o quanto já foi feito; meta é o necessário. e = estatísticas calculadas em app.js
 globalThis.CONQUISTAS = [
   { id: 'primeira', meta: 1, q: e => e.fases, nome: ['Primeira Vitória', 'First Victory', 'Primera Victoria'], desc: ['Vença uma fase', 'Win a stage', 'Gana una fase'] },
@@ -201,6 +222,7 @@ globalThis.CONQUISTAS = [
   { id: 'abates10000', meta: 10000, q: e => e.abates, nome: ['Terror das Hordas', 'Bane of Hordes', 'Terror de las Hordas'], desc: ['Derrote 10.000 inimigos', 'Defeat 10,000 enemies', 'Derrota 10.000 enemigos'] },
   { id: 'chefes10', meta: 10, q: e => e.chefes, nome: ['Caçador de Chefes', 'Boss Hunter', 'Cazador de Jefes'], desc: ['Derrote 10 chefes', 'Defeat 10 bosses', 'Derrota 10 jefes'] },
   { id: 'torres300', meta: 300, q: e => e.torres, nome: ['Arquiteto', 'Architect', 'Arquitecto'], desc: ['Construa 300 torres', 'Build 300 towers', 'Construye 300 torres'] },
+  { id: 'coroas50', meta: 50, q: e => e.coroas, nome: ['Tesoureiro Real', 'Royal Treasurer', 'Tesorero Real'], desc: ['Ganhe 50 Coroas', 'Earn 50 Crowns', 'Gana 50 Coronas'] },
   { id: 'esp16', meta: 20, q: e => e.especs, nome: ['Mestre de Armas', 'Weapons Master', 'Maestro de Armas'], desc: ['Use as 20 especializações', 'Use all 20 specializations', 'Usa las 20 especializaciones'] },
   { id: 'cedo100', meta: 100, q: e => e.cedo, nome: ['Podem Vir!', 'Bring It On!', '¡Que Vengan!'], desc: ['Chame 100 ondas antes da hora', 'Call 100 waves early', 'Llama 100 oleadas antes de tiempo'] },
   { id: 'magias100', meta: 100, q: e => e.magias, nome: ['Grimório Gasto', 'Worn Grimoire', 'Grimorio Gastado'], desc: ['Lance 100 magias', 'Cast 100 spells', 'Lanza 100 hechizos'] },

@@ -1,11 +1,22 @@
 // Todo o desenho do jogo, em vetor. Medidas do mundo (casa = 80); personagens têm os pés em (0,0) e olham para a direita.
 {
 const TAU = Math.PI * 2, tinta = '#2a1a16';
-const pinta = (g, c, l) => { if (c) { g.fillStyle = c; g.fill(); } if (l) { g.lineWidth = l; g.strokeStyle = tinta; g.lineJoin = g.lineCap = 'round'; g.stroke(); } };
+// ---- visuais do Mercado: o que está em uso agora. usar() troca e refaz os desenhos prontos.
+const visual = { torres: null, castelo: null }; let troca = null; // troca: muda a cor da pedra, da madeira e do ouro enquanto uma torre é desenhada
+const tintura = (pedra, madeira, metal) => { const ja = new Map(); return c => {
+  if (typeof c !== 'string' || c[0] !== '#' || c.length !== 7) return c; let r = ja.get(c); if (r) return r;
+  const n = parseInt(c.slice(1), 16), v = [n >> 16, n >> 8 & 255, n & 255].map(x => x / 255), M = Math.max(...v), m = Math.min(...v), l = (M + m) / 2, d = M - m, s = d ? d / (1 - Math.abs(2 * l - 1)) : 0, h = !d ? 0 : (M === v[0] ? ((v[1] - v[2]) / d + 6) % 6 : M === v[1] ? (v[2] - v[0]) / d + 2 : (v[0] - v[1]) / d + 4) * 60;
+  const p = l < .24 || l > .86 ? null : s < .2 ? pedra : h > 16 && h < 40 && s < .62 && l < .72 ? madeira : h > 36 && h < 50 && s > .6 && l < .68 ? metal : null; if (!p) r = c;
+  else { const [H, S, L] = p, y = L(l), k = S * Math.min(y, 1 - y), f = i => { const q = (i + H / 30) % 12; return Math.round((y - k * Math.max(-1, Math.min(q - 3, 9 - q, 1))) * 255).toString(16).padStart(2, '0'); }; r = '#' + f(0) + f(8) + f(4); }
+  ja.set(c, r); return r;
+}; };
+const TINTAS = { 'torres-negro': tintura([222, .32, l => l * .55], [226, .26, l => l * .68], [190, .9, () => .66]), 'torres-bosque': tintura([98, .24, l => l * .82], [26, .42, l => l * .72], [72, .7, () => .6]), 'torres-marmore': tintura([42, .45, l => .5 + l * .5], [43, .74, l => .34 + l * .42], [4, .7, () => .5]) };
+const CASTELOS = { 'castelo-rubro': ['#cdb9a4', '#b8352c', '#2a2430'], 'castelo-noite': ['#5d5878', '#7a35a8', '#d58aff'], 'castelo-ouro': ['#f6ecd2', '#e3aa2b', '#c0392f'] };
+const pinta = (g, c, l) => { if (troca) c = troca(c); if (c) { g.fillStyle = c; g.fill(); } if (l) { g.lineWidth = l; g.strokeStyle = tinta; g.lineJoin = g.lineCap = 'round'; g.stroke(); } };
 const bx = (g, c, x, y, w, h, r = 0, l = 2.5) => { g.beginPath(); g.roundRect(x, y, w, h, r); pinta(g, c, l); };
 const ci = (g, c, x, y, rx, ry = rx, l = 2.5) => { g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, TAU); pinta(g, c, l); };
-const sv = (g, c, d, l = 2.5) => { const p = new Path2D(d); if (c) { g.fillStyle = c; g.fill(p); } if (l) { g.lineWidth = l; g.strokeStyle = tinta; g.lineJoin = g.lineCap = 'round'; g.stroke(p); } };
-const li = (g, c, d, w, b = 2.5) => { const p = new Path2D(d); g.lineJoin = g.lineCap = 'round'; if (b) { g.strokeStyle = tinta; g.lineWidth = w + b * 2; g.stroke(p); } g.strokeStyle = c; g.lineWidth = w; g.stroke(p); };
+const sv = (g, c, d, l = 2.5) => { const p = new Path2D(d); if (troca) c = troca(c); if (c) { g.fillStyle = c; g.fill(p); } if (l) { g.lineWidth = l; g.strokeStyle = tinta; g.lineJoin = g.lineCap = 'round'; g.stroke(p); } };
+const li = (g, c, d, w, b = 2.5) => { const p = new Path2D(d); if (troca) c = troca(c); g.lineJoin = g.lineCap = 'round'; if (b) { g.strokeStyle = tinta; g.lineWidth = w + b * 2; g.stroke(p); } g.strokeStyle = c; g.lineWidth = w; g.stroke(p); };
 const tom = (c, f) => { const n = parseInt(c.slice(1), 16), m = v => Math.max(0, Math.min(255, Math.round(f > 0 ? v + (255 - v) * f : v * (1 + f)))); return '#' + [n >> 16, n >> 8 & 255, n & 255].map(v => m(v).toString(16).padStart(2, '0')).join(''); };
 const em = (g, x, y, r, e, f) => { g.save(); g.translate(x, y); g.rotate(r); if (e !== 1) g.scale(e, e); f(); g.restore(); };
 const halos = new Map(); // brilhos prontos por cor: criar o degradê a cada quadro sai caro
@@ -128,18 +139,18 @@ const fundo = (g, w, h, v, mapa) => {
   }
   g.setTransform(1, 0, 0, 1, 0, 0); const s = g.createRadialGradient(w / 2, h / 2, h * .5, w / 2, h / 2, w * .68); s.addColorStop(0, '#00000000'); s.addColorStop(1, reg === 4 ? '#1a050577' : '#0a142055'); g.fillStyle = s; g.fillRect(0, 0, w, h);
 };
-const castelo = (g, reg = 0, t = 0, dano = 0) => {
-  const p = ['#b9b3a6', '#8f9a94', '#a8b8c9', '#dcb681', '#7d6f77', '#e2d4b4', '#85809c'][reg], tel = ['#3f6fb5', '#3f6fb5', '#3b62a8', '#3f6fb5', '#46639e', '#2f8fa8', '#5a4fa8'][reg]; ci(g, '#00000035', 4, 14, 78, 20, 0);
+const castelo = (g, reg = 0, t = 0, dano = 0, vis = visual.castelo) => {
+  const V = CASTELOS[vis], p = V?.[0] || ['#b9b3a6', '#8f9a94', '#a8b8c9', '#dcb681', '#7d6f77', '#e2d4b4', '#85809c'][reg], tel = V?.[1] || ['#3f6fb5', '#3f6fb5', '#3b62a8', '#3f6fb5', '#46639e', '#2f8fa8', '#5a4fa8'][reg]; ci(g, '#00000035', 4, 14, 78, 20, 0);
   const torre = (x, y, w, h) => { const d = g.createLinearGradient(x - w / 2, 0, x + w / 2, 0); d.addColorStop(0, tom(p, .15)); d.addColorStop(1, tom(p, -.25)); bx(g, d, x - w / 2, y - h, w, h, 3); sv(g, tel, `M${x - w / 2 - 6} ${y - h}L${x} ${y - h - w * 1.15}L${x + w / 2 + 6} ${y - h}Z`); sv(g, tom(tel, .25), `M${x - w / 2} ${y - h - 3}L${x} ${y - h - w * 1.05}L${x - 2} ${y - h - 3}Z`, 0); bx(g, '#3a2a26', x - 4, y - h + 10, 8, 14, 4, 2); };
   torre(-46, -4, 34, 74); torre(46, -4, 34, 74); torre(0, -30, 44, 84);
   const d = g.createLinearGradient(-50, 0, 50, 0); d.addColorStop(0, tom(p, .2)); d.addColorStop(1, tom(p, -.15)); bx(g, d, -52, -50, 104, 62, 3); for (let i = 0; i < 6; i++) bx(g, tom(p, .12), -54 + i * 19, -62, 13, 14, 2);
   li(g, tom(p, -.2), 'M-44 -36H-30M28 -30H44M-42 -8H-32M32 -4H42M-38 -20H-26', 2, 0); sv(g, '#4a3226', 'M-19 12V-18Q-19 -36 0 -36Q19 -36 19 -18V12Z', 3); li(g, '#8c6a45', 'M-10 10V-26M0 10V-32M10 10V-26M-17 -14H17M-17 0H17', 2, 0);
-  li(g, '#6b4a30', 'M0 -164V-190', 3, 1.5); const o = Math.sin(t * 4) * 3; sv(g, '#e0a92e', `M1 -190Q12 ${-194 + o} 26 ${-187 + o}Q18 ${-182 + o} 26 ${-175 + o}Q12 ${-180 + o} 1 -174Z`, 2);
+  li(g, '#6b4a30', 'M0 -164V-190', 3, 1.5); const o = Math.sin(t * 4) * 3; sv(g, V?.[2] || '#e0a92e', `M1 -190Q12 ${-194 + o} 26 ${-187 + o}Q18 ${-182 + o} 26 ${-175 + o}Q12 ${-180 + o} 1 -174Z`, 2);
   if (dano > 0) for (const [x, y] of [[-46, -40], [34, -30], [4, -70]].slice(0, Math.ceil(dano * 3))) { brilho(g, x, y, 26, '#ff8a2a', .7); const k = 1 + Math.sin(t * 9 + x) * .12; em(g, x, y + 8, 0, k, () => { sv(g, '#ff7b22', 'M-9 0Q-12 -12 -3 -18Q-2 -26 2 -30Q4 -20 9 -14Q13 -4 7 0Z', 0); sv(g, '#ffd54a', 'M-5 0Q-6 -8 0 -14Q6 -8 5 0Z', 0); }); }
 };
 
 // ---------------------------------------------------------------- torres
-const corpo = (g, w0, w1, h, c) => {
+const corpo = (g, w0, w1, h, c) => { if (troca) c = troca(c);
   const d = g.createLinearGradient(-w0 / 2, 0, w0 / 2, 0); d.addColorStop(0, tom(c, .22)); d.addColorStop(.55, c); d.addColorStop(1, tom(c, -.32));
   sv(g, d, `M${-w0 / 2} 14Q0 ${w0 * .24 + 14} ${w0 / 2} 14L${w1 / 2} ${-h}H${-w1 / 2}Z`, 3); let s = ''; for (let y = 4, i = 0; y > -h + 8; y -= 12, i++) { const w = w0 + (w1 - w0) * (14 - y) / (h + 14); for (let x = -w / 2 + (i % 2 ? 6 : 13); x < w / 2 - 9; x += 17) s += `M${x.toFixed(1)} ${y + 2}h8`; } li(g, tom(c, -.3), s, 1.8, 0);
 };
@@ -149,7 +160,8 @@ const flamula = (g, x, y, c) => { li(g, '#6b4a30', `M${x} ${y}V${y - 20}`, 2.4, 
 const PEDRA = '#aaa59c';
 // parte parada da torre; y é negativo para cima. Devolve nada; TOPO diz a altura do que gira.
 const alturaT = n => [44, 52, 60, 64][n - 1];
-const torre = (g, tipo, n, esp) => {
+const torre = (g, tipo, n, esp, vis = visual.torres) => { troca = TINTAS[vis] || null; try { torreBase(g, tipo, n, esp); } finally { troca = null; } };
+const torreBase = (g, tipo, n, esp) => {
   const h = alturaT(n), ouro = n > 3, detalhe = ouro ? '#e7b53c' : '#8d6b46'; ci(g, '#00000038', 5, 18, 36, 14, 0);
   if (tipo === 'arqueiro') {
     const c = '#a47a4e'; corpo(g, 54, 44, h - 8, n > 1 ? PEDRA : c); if (n < 2) li(g, '#7b5836', `M-22 8L18 ${-h + 14}M22 8L-18 ${-h + 14}`, 4, 1); bx(g, '#8a6440', -29, -h - 4, 58, 13, 3, 3); for (let i = 0; i < 5; i++) bx(g, tom('#a47a4e', .1), -29 + i * 12, -h - 14, 9, 15, 1.5, 2);
@@ -180,7 +192,8 @@ const torre = (g, tipo, n, esp) => {
   }
 };
 // parte viva: gira, brilha ou recua. t = tempo, k = segundos desde o último tiro
-const topo = (g, T, t) => {
+const topo = (g, T, t, vis = visual.torres) => { troca = ['canhao', 'balista', 'tempestade'].includes(T.tipo) && TINTAS[vis] || null; try { topoBase(g, T, t); } finally { troca = null; } };
+const topoBase = (g, T, t) => {
   const n = T.nivel, h = alturaT(n), k = T.tirou, a = T.ang, dir = Math.cos(a) < 0 ? -1 : 1, esp = T.esp;
   if (T.tipo === 'arqueiro') for (const x of n > 1 ? [-12, 12] : [0]) em(g, x, -h - 6, 0, 1, () => { g.scale(dir, 1); bx(g, esp === 0 ? '#5b3fa0' : esp === 1 ? '#b8352c' : '#3f8f4a', -7, -14, 14, 15, 4, 2.2); ci(g, '#f0c49a', 0, -20, 7.5, 7.5, 2.2); sv(g, esp === 0 ? '#3f2b78' : esp === 1 ? '#8c241d' : '#2f6f3a', 'M-9 -20Q-9 -31 2 -31Q9 -29 9 -21Q0 -26 -9 -20Z', 2.2); g.rotate(dir > 0 ? a : Math.PI - a); const p = k < .15 ? 0 : 5; li(g, '#8a5a30', 'M8 -20Q20 -10 8 2', 3, 1.5); li(g, '#f4ecd8', `M8 -20L${8 - p} -9L8 2`, 1.2, 0); if (p) li(g, '#f4ecd8', 'M3 -9H19', 1.8, 1); });
   else if (T.tipo === 'canhao') em(g, 0, -32 - n * 3, 0, 1, () => { const r = Math.max(0, .25 - k) * 34, s = .85 + n * .08; g.scale(dir * s, s); g.rotate(Math.max(-.5, Math.min(.6, dir > 0 ? a : Math.PI - a)) * .7); const c = n > 3 ? (esp ? '#8a4a32' : '#3d3f4d') : '#4c4f5c'; bx(g, c, -20 - r, -13, 46, 24, 9, 3); bx(g, tom(c, .25), -14 - r, -9, 32, 6, 3, 0); bx(g, n > 3 ? '#e7b53c' : tom(c, .12), 19 - r, -16, 11, 30, 4, 3); ci(g, tom(c, -.1), -20 - r, -1, 6, 6, 2.5); if (esp === 0) sv(g, '#e7b53c', `M${-2 - r} -13v24`, 4); });
@@ -236,8 +249,8 @@ const CAB = {
   ciclope: g => { ci(g, '#fff', 3.5, -2, 5.8, 5.6, 2.2); ci(g, '#3f8fd9', 4.8, -1.6, 3, 3.2, 0); ci(g, tinta, 5.2, -1.4, 1.6, 1.8, 0); li(g, tinta, 'M-3 -9L10 -7.6', 3, 0); sv(g, '#efe6d0', 'M-1 -9Q0 -20 7 -23Q8 -15 6 -9Z', 2.2); for (const x of [0, 8]) sv(g, '#fff6e0', `M${x - 1.6} 8L${x} 3L${x + 1.8} 8Z`, 1.3); sv(g, '#6b4427', 'M-10 -2Q-13 -12 -4 -10L-6 5Q-10 6 -10 -2Z', 2); },
   kabuto: g => { sv(g, '#3a3f55', 'M-11 3L-17 9Q-19 -4 -11 -8Z', 2.2); sv(g, '#3a3f55', 'M-12 -3Q-13 -16 0 -17Q13 -16 14 -5L6 -5.5Q-2 -6 -12 -3Z', 2.4); sv(g, '#f2c037', 'M4 -10Q-6 -16 -7 -28Q1 -20 5 -17Q11 -20 18 -27Q15 -14 7 -10Z', 2); ci(g, '#d33f35', 5, -11.5, 2.4, 2.4, 1.2); sv(g, '#b8352c', 'M-2 3Q4 1 11 3Q10 10 4 11Q-2 9 -2 3Z', 2); li(g, '#fff', 'M2 6.4H7', 1.6, 0); },
   morte: (g, o) => { CAB.caveira(g); sv(g, o.corcab, 'M-12 12Q-17 -16 0 -18Q14 -17 13 -4Q6 -10 -1 -8Q-6 -2 -5 12Z', 2.4); for (const x of [2, 8]) ci(g, o.luz, x, -1, 1.5, 1.7, 0); }, mumia: g => { li(g, '#c9b98f', 'M-9 -5L9 -7M-10 1L-1 -1M-8 6L9 4', 1.8, 0); ci(g, '#ffd84a', 5, -1, 2.4, 2.4, 1); sv(g, '#e8dcb8', 'M-8 4L-18 9L-16 3L-9 -1Z', 1.8); }, farao: g => { sv(g, '#2f5fae', 'M-13 12Q-18 -16 1 -17Q14 -16 12 -6Q5 -10 -2 -8Q-7 -2 -4 13Z', 2.4); li(g, '#f2c037', 'M-13 -6L-4 -9M-15 1L-6 -2M-14 7L-6 4', 2.6, 0); sv(g, '#f2c037', 'M7 -12Q15 -14 12 -24Q6 -20 5 -12Z', 2); sv(g, '#2f5fae', 'M3 8H7L6 16H4Z', 1.6); },
-  gelo: g => { sv(g, '#eef8fd', 'M-6 3Q2 8 11 3Q12 14 3 20Q-6 14 -6 3Z', 2.2); for (const [x, a, s] of [[-7, -.4, 1], [0, 0, 1.3], [7, .3, .9]]) em(g, x, -7, a, s, () => sv(g, '#a9e2fb', 'M-4 0L0 -14L4 0Z', 2)); }, troll: g => { sv(g, '#d9742b', 'M-10 -3Q-12 -20 -4 -14Q-1 -26 3 -14Q10 -20 8 -7Q0 -10 -10 -3Z', 2.2); sv(g, '#6f9f8a', 'M8 -1Q17 1 14 6Q8 6 7 3Z', 1.8); }, liana: g => { sv(g, '#c9742f', 'M-11 9Q-16 -14 0 -15Q12 -14 10 -4Q3 -9 -3 -6Q-5 2 -4 9Z', 2.2); sv(g, '#3f8f4a', 'M-12 -7Q-6 -18 8 -12L15 -7Q0 -10 -12 -7Z', 2.2); sv(g, '#d33f35', 'M-7 -11Q-16 -20 -22 -14Q-14 -13 -9 -8Z', 1.8); },
-  anao: g => { sv(g, '#d9742b', 'M-7 1Q2 7 12 1Q14 17 3 23Q-8 16 -7 1Z', 2.4); li(g, '#b85a1e', 'M0 9V17M5 9V16', 1.6, 0); sv(g, '#aab2bd', 'M-12 -2Q-12 -15 0 -16Q12 -15 12 -4Q0 -8 -12 -2Z', 2.4); CAB.chifres(g); }, morgana: g => { sv(g, '#2f2148', 'M-10 12Q-18 -14 0 -15Q13 -14 11 -3Q4 -9 -2 -7Q-6 0 -3 14Z', 2.2); li(g, '#e7b53c', 'M-8 -8Q2 -13 11 -7', 2.6, 1.2); ci(g, '#e86fe0', 5, -10, 2.4, 2.4, 1.2); }, barbaro: g => { sv(g, '#e3b04b', 'M-9 0Q-14 -14 0 -14Q12 -14 10 -5Q0 -9 -9 0Z', 2.2); sv(g, '#e3b04b', 'M-2 4Q4 7 10 4Q10 13 4 15Q-2 12 -2 4Z', 2); CAB.chifres(g); }, cabelo: g => sv(g, '#6b4427', 'M-11 3Q-13 -14 1 -14Q13 -13 11 -4Q4 -9 -3 -6Q-7 -3 -11 3Z', 2.2),
+  gelo: g => { sv(g, '#eef8fd', 'M-6 3Q2 8 11 3Q12 14 3 20Q-6 14 -6 3Z', 2.2); for (const [x, a, s] of [[-7, -.4, 1], [0, 0, 1.3], [7, .3, .9]]) em(g, x, -7, a, s, () => sv(g, '#a9e2fb', 'M-4 0L0 -14L4 0Z', 2)); }, troll: g => { sv(g, '#d9742b', 'M-10 -3Q-12 -20 -4 -14Q-1 -26 3 -14Q10 -20 8 -7Q0 -10 -10 -3Z', 2.2); sv(g, '#6f9f8a', 'M8 -1Q17 1 14 6Q8 6 7 3Z', 1.8); }, liana: (g, o) => { sv(g, o?.pelo || '#c9742f', 'M-11 9Q-16 -14 0 -15Q12 -14 10 -4Q3 -9 -3 -6Q-5 2 -4 9Z', 2.2); sv(g, o?.corcab || '#3f8f4a', 'M-12 -7Q-6 -18 8 -12L15 -7Q0 -10 -12 -7Z', 2.2); sv(g, o?.pluma || '#d33f35', 'M-7 -11Q-16 -20 -22 -14Q-14 -13 -9 -8Z', 1.8); },
+  anao: (g, o) => { sv(g, o?.pelo || '#d9742b', 'M-7 1Q2 7 12 1Q14 17 3 23Q-8 16 -7 1Z', 2.4); li(g, tom(o?.pelo || '#d9742b', -.2), 'M0 9V17M5 9V16', 1.6, 0); sv(g, o?.corcab || '#aab2bd', 'M-12 -2Q-12 -15 0 -16Q12 -15 12 -4Q0 -8 -12 -2Z', 2.4); CAB.chifres(g); }, morgana: (g, o) => { sv(g, o?.pelo || '#2f2148', 'M-10 12Q-18 -14 0 -15Q13 -14 11 -3Q4 -9 -2 -7Q-6 0 -3 14Z', 2.2); li(g, '#e7b53c', 'M-8 -8Q2 -13 11 -7', 2.6, 1.2); ci(g, o?.luz || '#e86fe0', 5, -10, 2.4, 2.4, 1.2); }, barbaro: g => { sv(g, '#e3b04b', 'M-9 0Q-14 -14 0 -14Q12 -14 10 -5Q0 -9 -9 0Z', 2.2); sv(g, '#e3b04b', 'M-2 4Q4 7 10 4Q10 13 4 15Q-2 12 -2 4Z', 2); CAB.chifres(g); }, cabelo: g => sv(g, '#6b4427', 'M-11 3Q-13 -14 1 -14Q13 -13 11 -4Q4 -9 -3 -6Q-7 -3 -11 3Z', 2.2),
 };
 const GENTE = {
   pirata: { pele: '#e9b98c', roupa: '#e8e2d2', calca: '#4a3d5c', cab: 'pirata', arma: 'sabre', cinto: '#c0392f', peito: g => li(g, '#c0392f', 'M-8 -23H8M-9 -18H9', 2.6, 0) }, peixe: { pele: '#58b8a8', roupa: '#3f8f88', calca: '#58b8a8', bota: '#3f8f88', manga: '#58b8a8', cab: 'peixe', olho: 0, arma: 'tridente', peito: g => sv(g, '#cfeedd', 'M-4 -27H5Q7 -18 4 -11H-3Q-6 -18 -4 -27Z', 0) },
@@ -283,12 +296,20 @@ const BICHO = {
   dragao: (g, t, k) => { const a = Math.sin(t * TAU), c = '#b8332c'; sv(g, c, 'M-14 -16Q-34 -8 -48 -20Q-44 2 -12 -4Z', 2.6); sv(g, '#f2c037', 'M-48 -20L-56 -28L-54 -14Z', 2); asa(g, '#7d1f22', -1, a * .5 + .5, 1.5); for (const [x, s] of [[-10, -a], [9, a]]) li(g, tom(c, -.2), `M${x} -12L${x + s * 4} -2`, 8, 2.4); sv(g, c, 'M-19 -16Q-16 -32 2 -30Q10 -34 14 -46Q18 -54 28 -53L41 -46Q42 -40 33 -39L26 -39Q26 -20 14 -10Q-14 -2 -19 -16Z', 2.8); sv(g, '#f0c67a', 'M-8 -8Q12 -10 22 -36Q24 -14 12 -9Q0 -5 -8 -8Z', 0); li(g, '#c99a4a', 'M2 -9L8 -14M10 -11L15 -18M16 -17L20 -25', 1.6, 0); for (const [x, y] of [[-12, -27], [-3, -31], [7, -33], [12, -42]]) sv(g, '#f2c037', `M${x - 4} ${y}L${x - 3} ${y - 9}L${x + 4} ${y - 1}Z`, 1.8); for (const x of [17, 23]) sv(g, '#f4ecd8', `M${x} -51Q${x - 9} -56 ${x - 10} -65Q${x - 1} -61 ${x + 5} -53Z`, 2); ci(g, '#ffe46b', 28, -47, 2.6, 2.6, 1); ci(g, tinta, 38, -46, 1.4, 1.4, 0); if (k) { brilho(g, 50, -38, 26, '#ff9a2a', .9); sv(g, '#ffb52e', 'M40 -42Q58 -50 66 -34Q54 -36 50 -28Q46 -36 38 -38Z', 0); } g.translate(9, 0); asa(g, '#9c2a28', -1, a * .4 + .35, 1.4); g.translate(-9, 0); },
 };
 const ESC = 1.3 / 16, escala = tipo => INIMIGOS[tipo] ? INIMIGOS[tipo].raio * ESC * (tipo === 'dragao' || tipo === 'kraken' ? .8 : INIMIGOS[tipo].chefe ? .92 : 1) : HEROIS[tipo] ? 1.5 : tipo === 'falcao' || tipo === 'dragaozinho' ? 1.1 : 1.2;
-const figura = (g, tipo, t = 0, ataque = 0) => { g.save(); const s = escala(tipo); g.scale(s, s); if (BICHO[tipo]) BICHO[tipo](g, t, ataque); else boneco(g, GENTE[tipo], t, ataque); g.restore(); };
+const ROUPAS = {
+  'aldric-ouro': { roupa: '#f0c440', corcab: '#ffdc6a', pluma: '#ffffff', capa: '#f4ecd8', escudo: '#e0a92e', manga: '#e0a92e', calca: '#c98f2a' }, 'aldric-negro': { roupa: '#3a3f55', corcab: '#4a5070', pluma: '#8f5ae0', capa: '#5a2f8c', escudo: '#6a3fb0', manga: '#2f3346', cinto: '#a9b2c8' },
+  'liana-inverno': { roupa: '#8fcdea', capa: '#eef7fc', corcab: '#e4f3fb', pluma: '#4aa3d8', pelo: '#f2ead0', calca: '#4f7a9c' }, 'liana-rubra': { roupa: '#a32a2a', capa: '#7a1c22', corcab: '#c0392f', pluma: '#f2c037', pelo: '#3a2430', calca: '#3a3040' },
+  'thorin-magma': { roupa: '#3a2f33', corcab: '#5a4448', pelo: '#ff7a24', cinto: '#ff9a35', calca: '#2c2428', manga: '#4a3a3e' }, 'thorin-rei': { roupa: '#7a2f8c', corcab: '#ffd24a', pelo: '#f0ece2', cinto: '#ffd24a', capa: '#b8352c', manga: '#8f42a4' },
+  'morgana-mar': { roupa: '#2a8fa8', capa: '#1d5f78', pelo: '#1f5a6e', luz: '#7ff0e0' }, 'morgana-sol': { roupa: '#f0a93a', capa: '#fff0c8', pelo: '#8c3a20', luz: '#ffd84a' },
+};
+for (const id in ROUPAS) GENTE[id] = { ...GENTE[id.split('-')[0]], ...ROUPAS[id] };
+const usar = u => { let mudou = false; for (const k of ['torres', 'castelo', ...Object.keys(HEROIS)]) { const v = u?.[k] || null; if ((visual[k] || null) !== v) { visual[k] = v; mudou = true; } } if (mudou) folhas.clear(); return mudou; };
+const figura = (g, tipo, t = 0, ataque = 0) => { tipo = visual[tipo] || tipo; g.save(); const s = escala(tipo); g.scale(s, s); if (BICHO[tipo]) BICHO[tipo](g, t, ataque); else boneco(g, GENTE[tipo], t, ataque); g.restore(); };
 
 // ---------------------------------------------------------------- folhas de quadros prontos (rápido na partida)
 const QUADROS = 10, folhas = new Map(); let escalaTela = 1;
 const canvas = (w, h) => { const c = globalThis.criarCanvas ? criarCanvas(w, h) : document.createElement('canvas'); c.width = Math.ceil(w); c.height = Math.ceil(h); return c; };
-const quadro = (tipo, i) => { // i: 0-7 andando, 8-9 atacando
+const quadro = (tipo, i) => { tipo = visual[tipo] || tipo; // i: 0-7 andando, 8-9 atacando
   const k = tipo + i; let f = folhas.get(k); if (f) return f; const s = escala(tipo), w = 150 * s, h = 105 * s, c = canvas(w * escalaTela, h * escalaTela), g = c.getContext('2d'); g.scale(escalaTela, escalaTela); g.translate(w / 2, h * .82); figura(g, tipo, i < 8 ? i / 8 : 0, i < 8 ? 0 : i === 8 ? .5 : 1);
   f = { c, x: -w / 2, y: -h * .82, w, h }; folhas.set(k, f); return f;
 };
@@ -304,6 +325,8 @@ const quadroTorre = (tipo, n, esp) => { const k = 'T' + tipo + n + (esp ?? ''); 
 
 // ---------------------------------------------------------------- ícones da interface
 const ICONES = {
+  coroas: g => { ci(g, '#4a2a68', 0, 2, 17, 17, 3); ci(g, '#8f5ac8', 0, -1, 16, 16, 3); sv(g, '#ffd24a', 'M-9 7L-11 -7L-5 -2L0 -10L5 -2L11 -7L9 7Z', 2); ci(g, '#e8505a', 0, 3, 2, 2, 0); },
+  mercado: g => { bx(g, '#a9713c', -15, -2, 30, 18, 2, 2.6); bx(g, '#5c3a24', -10, 3, 20, 7, 1, 2); for (let i = 0; i < 4; i++) sv(g, i % 2 ? '#fff4dc' : '#d9453a', `M${-18 + i * 9} -14H${-9 + i * 9}V-3Q${-13.5 + i * 9} 3 ${-18 + i * 9} -3Z`, 2.2); bx(g, '#7b5232', -18, -18, 36, 5, 2, 2.4); ci(g, '#ffd24a', -4, 6, 3, 3, 1.4); ci(g, '#8f5ac8', 5, 6, 3, 3, 1.4); },
   moeda: g => { ci(g, '#d9962a', 0, 2, 17, 17, 3); ci(g, '#ffd24a', 0, -1, 16, 16, 3); ci(g, '#f0b52f', 0, -1, 10, 10, 0); sv(g, '#fff0a8', 'M-7 4V-5L-3 -1L0 -7L3 -1L7 -5V4Z', 1.8); }, vida: g => { sv(g, '#e0403a', 'M0 17C-25 0 -17 -18 -7 -15Q-2 -14 0 -8Q2 -14 7 -15C17 -18 25 0 0 17Z', 3); sv(g, '#ff9a8f', 'M-11 -4Q-11 -11 -6 -10Q-8 -7 -8 -2Z', 0); }, estrela: g => { sv(g, '#ffcc3a', 'M0 -19L5.5 -6.5L19 -5.5L9 3.5L12 17L0 10L-12 17L-9 3.5L-19 -5.5L-5.5 -6.5Z', 3); sv(g, '#fff0a8', 'M0 -13L3 -5L-6 -2L-9 -3L-4 -5Z', 0); }, vazia: g => sv(g, '#00000040', 'M0 -19L5.5 -6.5L19 -5.5L9 3.5L12 17L0 10L-12 17L-9 3.5L-19 -5.5L-5.5 -6.5Z', 2.5),
   onda: g => { sv(g, '#efe8d8', 'M-15 1Q-17 -17 0 -18Q17 -17 15 1Q14 7 9 8V15H-9V8Q-14 7 -15 1Z', 3); for (const s of [-1, 1]) ci(g, tinta, s * 6.5, -2, 4, 4.6, 0); li(g, tinta, 'M-3 10V14M3 10V14M0 3V5', 2, 0); }, cadeado: g => { li(g, '#c9d0d8', 'M-8 -3V-9Q-8 -17 0 -17Q8 -17 8 -9V-3', 4, 2.4); bx(g, '#e7b53c', -13, -4, 26, 21, 5, 3); ci(g, tinta, 0, 5, 3, 3, 0); li(g, tinta, 'M0 6V11', 3, 0); }, coroa: g => { sv(g, '#f2c037', 'M-15 12L-18 -11L-8 -2L0 -16L8 -2L18 -11L15 12Z', 3); ci(g, '#d33f35', 0, 4, 3.4, 3.4, 1.6); }, trofeu: g => { li(g, '#d9962a', 'M-9 -12Q-20 -12 -16 -2Q-13 3 -7 3M9 -12Q20 -12 16 -2Q13 3 7 3', 3.4, 2); sv(g, '#ffd24a', 'M-11 -16H11Q12 4 0 7Q-12 4 -11 -16Z', 3); bx(g, '#d9962a', -3, 6, 6, 6, 0, 2.4); bx(g, '#8a5a30', -10, 11, 20, 6, 2, 2.6); }, livro: g => { bx(g, '#8c2f3a', -14, -17, 28, 34, 4, 3); bx(g, '#f4e6c4', -9, 10, 23, 6, 1, 2); li(g, '#e7b53c', 'M-8 -17V10', 2.4, 0); sv(g, '#e7b53c', 'M3 -10L8 -3L3 4L-2 -3Z', 1.8); },
   academia: g => { li(g, '#7b5232', 'M-10 15L9 -8', 5, 2.4); sv(g, '#c3cad3', 'M-3 -14L6 -19L18 -7L13 1Q9 -2 9 -5L4 -9Q1 -8 -3 -14Z', 3); }, engrenagem: g => { for (let i = 0; i < 8; i++) em(g, 0, 0, i * TAU / 8, 1, () => bx(g, '#c3cad3', -4, -18, 8, 9, 2, 2.4)); ci(g, '#c3cad3', 0, 0, 13, 13, 2.6); ci(g, '#4a3a36', 0, 0, 5, 5, 2.4); }, espadas: g => { em(g, -9, 11, .72, 1.05, () => ARMA.espada(g)); em(g, 9, 11, -.72, 1.05, () => ARMA.espada(g)); }, infinito: g => li(g, '#8fe0ff', 'M0 0C-6 -9 -16 -9 -16 0S-6 9 0 0S16 -9 16 0S6 9 0 0', 5, 2.6),
@@ -317,8 +340,10 @@ const ICONES = {
 const icone = (c, nome) => {
   const [t, id, n, esp] = nome.split(':'), d = Math.min(3, globalThis.devicePixelRatio || 1), w = c.clientWidth || +c.dataset.w || 40, h = c.clientHeight || w; c.width = w * d; c.height = h * d; const g = c.getContext('2d'); g.scale(d, d); g.translate(w / 2, h / 2);
   if (t === 'torre') { const e = Math.min(w, h) / 118, T = { tipo: id, nivel: +n || 1, esp: esp === undefined || esp === '' ? null : +esp, ang: -.35, tirou: 9, id: 1 }; g.scale(e, e); g.translate(0, 38); torre(g, id, T.nivel, T.esp); topo(g, T, .4); }
-  else if (t === 'gente') { const s = escala(id), e = Math.min(w, h) / ((['dragao', 'wyvern', 'kraken'].includes(id) ? 88 : 66) * s); g.scale(e, e); g.translate(0, (id === 'dragao' ? 30 : 26) * s); figura(g, id, .1); }
+  else if (t === 'gente') { const s = escala(id), e = Math.min(w, h) / ((['dragao', 'wyvern', 'kraken'].includes(id) ? 88 : VISUAIS[id] ? 76 : 66) * s); g.scale(e, e); g.translate(0, (id === 'dragao' || VISUAIS[id] ? 30 : 26) * s); figura(g, id, .1); }
+  else if (t === 'visual' && id.startsWith('torres')) { const e = Math.min(w, h) / 132; g.scale(e, e); g.translate(0, 38); for (const [tp, x, nv] of [['arqueiro', -31, 3], ['canhao', 33, 3]]) em(g, x, 0, 0, 1, () => { torre(g, tp, nv, null, id); topo(g, { tipo: tp, nivel: nv, esp: null, ang: -.35, tirou: 9, id: 1 }, .4, id); }); }
+  else if (t === 'visual' && id.startsWith('castelo')) { const e = Math.min(w, h) / 212; g.scale(e, e); g.translate(0, 88); castelo(g, 0, .4, 0, id); }
   else { const e = Math.min(w, h) / 44; g.scale(e, e); ICONES[t]?.(g); }
 };
-globalThis.Arte = { fundo, castelo, torre, topo, figura, quadro, quadroTorre, quadroArma, QUADROS, icone, brilho, TEMAS, ICONES, tom, alturaT, liquido, arvore, pedra, li, sv, ci, bx, em, escala, canvas, ajustar(e) { if (Math.abs(e - escalaTela) > .001) { escalaTela = e; folhas.clear(); } } };
+globalThis.Arte = { usar, visual, fundo, castelo, torre, topo, figura, quadro, quadroTorre, quadroArma, QUADROS, icone, brilho, TEMAS, ICONES, tom, alturaT, liquido, arvore, pedra, li, sv, ci, bx, em, escala, canvas, ajustar(e) { if (Math.abs(e - escalaTela) > .001) { escalaTela = e; folhas.clear(); } } };
 }
