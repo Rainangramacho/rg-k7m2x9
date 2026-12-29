@@ -1,7 +1,7 @@
 // Tudo o que se balanceia no jogo. Textos sempre em [português, inglês, espanhol].
 // Medidas: 1 casa do mapa = 80. alc = alcance, cad = segundos entre ataques, vel = distância por segundo.
 globalThis.CASA = 80; globalThis.COLUNAS = 16; globalThis.LINHAS = 9;
-globalThis.TOTAL_FASES = 70; // a campanha. As fases 71 a 80 são do Reino Perdido e as 101 a 107 são as secretas, e todas elas abrem com Coroas
+globalThis.TOTAL_FASES = 80; // a campanha. As fases 101 a 108 são as secretas, uma por reino, e só elas abrem com Coroas
 globalThis.regiaoDe = f => f > 100 ? f - 101 : Math.floor((f - 1) / 10);
 globalThis.nivelFase = f => f > 100 ? (f - 101) * 10 + 8 : f; // a fase da campanha com a mesma dificuldade
 
@@ -13,7 +13,7 @@ globalThis.REGIOES = [
   { id: 'vulcao', nome: ['Terras de Fogo', 'Lands of Fire', 'Tierras de Fuego'], chefe: 'dragao' },
   { id: 'praia', nome: ['Ilhas dos Piratas', 'Pirate Isles', 'Islas Piratas'], chefe: 'kraken' },
   { id: 'sombras', nome: ['Reino das Sombras', 'Shadow Realm', 'Reino de las Sombras'], chefe: 'reisombras' },
-  { id: 'perdido', nome: ['Reino Perdido', 'Lost Realm', 'Reino Perdido'], chefe: 'colosso', extra: true },
+  { id: 'perdido', nome: ['Reino Perdido', 'Lost Realm', 'Reino Perdido'], chefe: 'colosso' },
 ];
 
 // fase: quando a torre é liberada. tipo: fis (a armadura reduz), mag (a resistência reduz). ar: acerta voadores.
@@ -254,14 +254,14 @@ globalThis.SEGREDOS = {
   105: { preco: 16, regra: 'umavida', nome: ['Ponte de Vidro', 'Glass Bridge', 'Puente de Cristal'], desc: ['O castelo tem só 1 vida, então ninguém pode passar', 'The castle has only 1 life, so nobody can get through', 'El castillo tiene solo 1 vida, así que nadie puede pasar'] },
   106: { preco: 18, regra: 'sempausa', nome: ['Abordagem', 'Boarding Party', 'Abordaje'], desc: ['Quase não tem pausa entre uma onda e outra', 'There is almost no break between waves', 'Casi no hay pausa entre una oleada y otra'] },
   107: { preco: 20, regra: 'breu', nome: ['Breu Total', 'Pitch Black', 'Oscuridad Total'], desc: ['Não tem tocha, só a luz do castelo e dos seus faróis', 'No torches here, only the light of the castle and your beacons', 'No hay antorchas, solo la luz del castillo y de tus faros'] },
+  108: { preco: 22, regra: 'runas', nome: ['Círculo de Runas', 'Rune Circle', 'Círculo de Runas'], desc: ['Só dá para construir em cima das runas', 'You can only build on top of the runes', 'Solo puedes construir sobre las runas'] },
 };
-globalThis.EXPANSAO = { perdido: { preco: 80, de: 71, ate: 80, nome: REGIOES[7].nome, desc: ['São 10 fases novas, com runas e inimigos diferentes', '10 new stages with runes and different enemies', 'Son 10 fases nuevas, con runas y enemigos distintos'] } };
-globalThis.TODAS_FASES = [...Array.from({ length: EXPANSAO.perdido.ate }, (_, i) => i + 1), ...Object.keys(SEGREDOS).map(Number)];
+globalThis.TODAS_FASES = [...Array.from({ length: TOTAL_FASES }, (_, i) => i + 1), ...Object.keys(SEGREDOS).map(Number)];
 
 // q(e) devolve o quanto já foi feito; meta é o necessário. e = estatísticas calculadas em app.js
 globalThis.CONQUISTAS = [
   { id: 'primeira', meta: 1, q: e => e.fases, nome: ['Primeira Vitória', 'First Victory', 'Primera Victoria'], desc: ['Vença uma fase', 'Win a stage', 'Gana una fase'] },
-  ...REGIOES.filter(r => !r.extra).map((r, i) => ({ id: 'regiao' + i, meta: (i + 1) * 10, q: e => e.fases, nome: r.nome, desc: [`Vença até a fase ${i * 10 + 10}`, `Win up to stage ${i * 10 + 10}`, `Gana hasta la fase ${i * 10 + 10}`] })),
+  ...REGIOES.map((r, i) => ({ id: 'regiao' + i, meta: (i + 1) * 10, q: e => e.fases, nome: r.nome, desc: [`Vença até a fase ${i * 10 + 10}`, `Win up to stage ${i * 10 + 10}`, `Gana hasta la fase ${i * 10 + 10}`] })),
   { id: 'perfeitas10', meta: 10, q: e => e.perfeitas, nome: ['Muralha Firme', 'Firm Wall', 'Muralla Firme'], desc: ['Ganhe 3 estrelas em 10 fases', 'Get 3 stars on 10 stages', 'Consigue 3 estrellas en 10 fases'] },
   { id: 'perfeitas50', meta: TOTAL_FASES, q: e => e.perfeitas, nome: ['Inabalável', 'Unshakable', 'Inquebrantable'], desc: ['Ganhe 3 estrelas em todas as fases', 'Get 3 stars on every stage', 'Consigue 3 estrellas en todas las fases'] },
   { id: 'heroico1', meta: 1, q: e => e.heroicas, nome: ['Prova de Fogo', 'Trial by Fire', 'Prueba de Fuego'], desc: ['Vença uma fase no Heroico', 'Win a stage on Heroic', 'Gana una fase en Heroico'] },
@@ -271,8 +271,7 @@ globalThis.CONQUISTAS = [
   { id: 'chefes10', meta: 10, q: e => e.chefes, nome: ['Caçador de Chefes', 'Boss Hunter', 'Cazador de Jefes'], desc: ['Derrote 10 chefes', 'Defeat 10 bosses', 'Derrota 10 jefes'] },
   { id: 'torres300', meta: 300, q: e => e.torres, nome: ['Arquiteto', 'Architect', 'Arquitecto'], desc: ['Construa 300 torres', 'Build 300 towers', 'Construye 300 torres'] },
   { id: 'coroas50', meta: 50, q: e => e.coroas, nome: ['Tesoureiro Real', 'Royal Treasurer', 'Tesorero Real'], desc: ['Ganhe 50 Coroas', 'Earn 50 Crowns', 'Gana 50 Coronas'] },
-  { id: 'segredos7', meta: 7, q: e => e.segredos, nome: ['Nada Escapa', 'Nothing Escapes You', 'Nada se Escapa'], desc: ['Vença as 7 fases secretas', 'Win the 7 secret stages', 'Gana las 7 fases secretas'] },
-  { id: 'perdido10', meta: 10, q: e => e.perdido, nome: ['Reino Reencontrado', 'Realm Regained', 'Reino Reencontrado'], desc: ['Vença as 10 fases do Reino Perdido', 'Win the 10 stages of the Lost Realm', 'Gana las 10 fases del Reino Perdido'] },
+  { id: 'segredos7', meta: 8, q: e => e.segredos, nome: ['Nada Escapa', 'Nothing Escapes You', 'Nada se Escapa'], desc: ['Vença as 8 fases secretas', 'Win the 8 secret stages', 'Gana las 8 fases secretas'] },
   { id: 'esp16', meta: 20, q: e => e.especs, nome: ['Mestre de Armas', 'Weapons Master', 'Maestro de Armas'], desc: ['Use as 20 especializações', 'Use all 20 specializations', 'Usa las 20 especializaciones'] },
   { id: 'cedo100', meta: 100, q: e => e.cedo, nome: ['Podem Vir!', 'Bring It On!', '¡Que Vengan!'], desc: ['Chame 100 ondas antes da hora', 'Call 100 waves early', 'Llama 100 oleadas antes de tiempo'] },
   { id: 'magias100', meta: 100, q: e => e.magias, nome: ['Grimório Gasto', 'Worn Grimoire', 'Grimorio Gastado'], desc: ['Lance 100 magias', 'Cast 100 spells', 'Lanza 100 hechizos'] },

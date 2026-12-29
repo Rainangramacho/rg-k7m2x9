@@ -43,9 +43,9 @@ globalThis.montarMapa = (desenho, fase, regiao) => {
     const L = []; for (let y = 1; y < LINHAS; y++) for (let x = 0; x < COLUNAS; x++) { const k = x + ',' + y; if (!estrada.has(k) && obst.get(k) !== 'castelo' && perto(x, y)) L.push([r() - (obst.has(k) ? 1 : 0), x, y]); }
     for (const [, x, y] of L.sort((a, b) => a[0] - b[0])) if (tochas.length < 3 && tochas.every(t => Math.hypot(t.cx - x, t.cy - y) > 4.6) && Math.hypot(fim[0] - x, fim[1] - y) > 3) { obst.set(x + ',' + y, 'tocha'); tochas.push({ cx: x, cy: y, x: (x + .5) * C, y: (y + .5) * C }); }
   }
-  // Reino Perdido: 3 casas com runas, que deixam mais forte a torre construída em cima
-  const runas = []; if (regiao === 7) { const L = []; for (let y = 1; y < LINHAS; y++) for (let x = 0; x < COLUNAS; x++) { const k = x + ',' + y; if (!estrada.has(k) && obst.get(k) !== 'castelo' && perto(x, y)) L.push([r(), x, y]); }
-    for (const [, x, y] of L.sort((a, b) => a[0] - b[0])) if (runas.length < 3 && runas.every(t => Math.hypot(t.cx - x, t.cy - y) > 4) && Math.hypot(fim[0] - x, fim[1] - y) > 3) { obst.delete(x + ',' + y); runas.push({ cx: x, cy: y, x: (x + .5) * C, y: (y + .5) * C }); }
+  // Reino Perdido: 3 casas com runas (10 na fase secreta, onde só dá para construir nelas), que deixam mais forte a torre construída em cima
+  const runas = [], so = SEGREDOS[fase]?.regra === 'runas'; if (regiao === 7) { const L = []; for (let y = 1; y < LINHAS; y++) for (let x = 0; x < COLUNAS; x++) { const k = x + ',' + y; if (!estrada.has(k) && obst.get(k) !== 'castelo' && perto(x, y)) L.push([r(), x, y]); }
+    for (const [, x, y] of L.sort((a, b) => a[0] - b[0])) if (runas.length < (so ? 10 : 3) && runas.every(t => Math.hypot(t.cx - x, t.cy - y) > (so ? 1.5 : 4)) && Math.hypot(fim[0] - x, fim[1] - y) > 3) { obst.delete(x + ',' + y); runas.push({ cx: x, cy: y, x: (x + .5) * C, y: (y + .5) * C }); }
   }
   return { fase, regiao, vias, estrada, obst, tochas, noite, runas, fim: vias[0].pts.at(-1) };
 };
@@ -55,7 +55,7 @@ globalThis.RUNA = .2; // quanto a runa aumenta o dano da torre, ou a força do f
 globalThis.LUZ = 200; // até onde a tocha e o castelo iluminam
 // Nas ilhas com dois caminhos, uma onda a cada três vem com a maré alta. Devolve o caminho coberto, ou -1.
 globalThis.mareDe = (fase, i) => regiaoDe(fase) === 5 && i > 0 && i % 3 === 2 && lerMapa(fase).vias.length > 1 ? Math.floor(i / 3) % 2 : -1;
-globalThis.totalOndas = fase => fase > TOTAL_FASES ? Math.min(18, 5 + Math.round(nivelFase(fase) * .28)) : 5 + Math.round(fase * .28);
+globalThis.totalOndas = fase => fase > 70 ? Math.min(18, 5 + Math.round(nivelFase(fase) * .28)) : 5 + Math.round(fase * .28);
 // Onda i (a partir de 0): lista de grupos { tipo, n, cada, espera, via }
 globalThis.montarOnda = (fase, i, modo = 'normal') => {
   const reg = regiaoDe(fase), nivel = nivelFase(fase), k = (nivel - 1) % 10 + 1, r = sorteador(fase * 1000 + i * 17 + 5), n = totalOndas(fase), sem = modo === 'infinito', nv = lerMapa(fase).vias.length, el = ELENCO[reg];
@@ -104,7 +104,7 @@ globalThis.Partida = class {
   // ---- torres ----
   cheio() { return this.regra === 'cinco' && this.torres.length >= 5; }
   runa(cx, cy) { return this.mapa.runas.some(r => r.cx === cx && r.cy === cy); }
-  livre(x, y) { const k = x + ',' + y; return x >= 0 && y >= 0 && x < COLUNAS && y < LINHAS && !this.mapa.estrada.has(k) && !this.mapa.obst.has(k) && !this.torres.some(t => t.cx === x && t.cy === y); }
+  livre(x, y) { const k = x + ',' + y; return x >= 0 && y >= 0 && x < COLUNAS && y < LINHAS && (this.regra !== 'runas' || this.runa(x, y)) && !this.mapa.estrada.has(k) && !this.mapa.obst.has(k) && !this.torres.some(t => t.cx === x && t.cy === y); }
   preco(tipo, nivel = 1, esp = 0) { const T = TORRES[tipo], c = nivel > 3 ? T.esp[esp].custo : T.n[nivel - 1].custo; return Math.round(c * (graus(this.melhorias, tipo) > 3 ? .88 : 1) / 5) * 5; }
   escuro(cx, cy) { const L = this.mapa.tochas, x = (cx + .5) * C, y = (cy + .5) * C; return this.mapa.noite && ![...L, this.mapa.fim, ...this.torres.filter(t => t.tipo === 'farol')].some(t => Math.hypot(t.x - x, t.y - y) < LUZ); }
   farolDe(cx, cy) { let m = null; for (const t of this.torres) if (t.tipo === 'farol' && (t.cx !== cx || t.cy !== cy) && Math.hypot(t.cx - cx, t.cy - cy) * C <= t.a.alc && (!m || t.a.forte > m.a.forte || t.a.forte === m.a.forte && t.a.ritmo)) m = t; return m; }
