@@ -201,6 +201,7 @@ globalThis.estrelasPor = (vidas, max) => vidas >= max * .9 ? 3 : vidas >= max * 
 
 // Tesouro do Reino: quem vence gastando pouco ganha Coroas. sobra = parte do ouro gerado na fase que não foi gasta.
 globalThis.coroasPor = (sobra, modo) => { const n = sobra >= .5 ? 3 : sobra >= .35 ? 2 : sobra >= .2 ? 1 : 0; return modo === 'heroico' ? n * 2 : modo === 'novato' ? Math.min(1, n) : n; };
+globalThis.COROAS_CONQUISTA = 10; // cada conquista paga uma vez
 globalThis.COROAS_FASE = 6; // o máximo de uma fase: 50% de sobra no Heroico
 // Mercado: só aparência, nada aqui muda a força. usa = onde veste (um herói, 'torres' ou 'castelo'). O desenho fica em arte.js.
 globalThis.VISUAIS = {
