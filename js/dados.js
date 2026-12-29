@@ -207,7 +207,7 @@ globalThis.coroasPor = (sobra, modo) => { const n = sobra >= .5 ? 3 : sobra >= .
 globalThis.PACOTES = {
   natal: { ref: 'R$ 7,90', nome: ['Natal', 'Christmas', 'Navidad'], desc: ['Os 4 heróis, as torres e o castelo prontos para a ceia', 'All 4 heroes, the towers and the castle ready for Christmas', 'Los 4 héroes, las torres y el castillo listos para la cena'] },
   halloween: { ref: 'R$ 7,90', nome: ['Halloween', 'Halloween', 'Halloween'], desc: ['Os 4 heróis, as torres e o castelo em clima de susto', 'All 4 heroes, the towers and the castle looking spooky', 'Los 4 héroes, las torres y el castillo que dan miedo'] },
-  apoiador: { ref: 'R$ 9,90', nome: ['Apoiador', 'Supporter', 'Mecenas'], desc: ['Visual da Guarda Real, selo na tela inicial e seu nome nos créditos', 'Royal Guard looks, a supporter badge and your name in the credits', 'Aspecto de la Guardia Real, sello en el inicio y tu nombre en los créditos'] },
+  apoiador: { ref: 'R$ 9,90', nome: ['Apoiador', 'Supporter', 'Mecenas'], desc: ['Visual da Guarda Real, festa dourada na vitória e um selo especial', 'Royal Guard looks, a golden victory party and a special badge', 'Aspecto de la Guardia Real, fiesta dorada al ganar y un sello especial'] },
 };
 globalThis.COROAS_CONQUISTA = 10; // cada conquista paga uma vez
 globalThis.COROAS_FASE = 6; // o máximo de uma fase: 50% de sobra no Heroico

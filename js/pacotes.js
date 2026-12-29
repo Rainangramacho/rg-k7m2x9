@@ -128,4 +128,27 @@ Arte.cenaPacote = (g, w, id) => {
   for (const [tipo, x] of [['arqueiro', -98], ['mago', 98]]) em(g, x, -4, 0, .95, () => { Arte.torre(g, tipo, 3, null, 'torres-' + id); Arte.topo(g, { tipo, nivel: 3, esp: null, ang: -.35, tirou: 9, id: 1 }, .4, 'torres-' + id); });
   Object.keys(HEROIS).forEach((h, i) => em(g, [-126, -44, 44, 126][i], [32, 36, 36, 32][i], 0, 1, () => Arte.figura(g, h + '-' + id, .1)));
 };
+
+// ---- comemoração do Apoiador na vitória: estandartes, fogos e papel picado dourados, por uns 6 segundos
+Arte.festa = (cv, aoEstourar) => {
+  const d = Math.min(2, devicePixelRatio || 1), w = cv.clientWidth || innerWidth, h = cv.clientHeight || innerHeight, g = cv.getContext('2d'), CORES = ['#ffd24a', '#fff3b8', '#ffb02e', '#6fa0ff', '#ffffff'], ac = v => Math.random() * v;
+  cv.width = w * d; cv.height = h * d; const calma = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // os primeiros fogos tomam a tela toda, antes do cartão aparecer, e os outros ficam dos lados
+  const fogos = calma ? [] : Array.from({ length: 14 }, (_, i) => ({ t: i < 6 ? i * .13 : 1.1 + (i - 6) * .5 + ac(.15), x: (i < 6 ? [.5, .28, .72, .4, .62, .18][i] : i % 2 ? .86 + ac(.12) : .02 + ac(.12)) * w, y: h * (.16 + ac(.34)), cor: CORES[i % 4], r: Math.min(w, h) * (.17 + ac(.09)), p: Array.from({ length: 30 }, (_, k) => [k / 30 * TAU + ac(.12), .55 + ac(.45)]) }));
+  const papel = calma ? [] : Array.from({ length: 90 }, () => ({ t: ac(3), x: ac(w), v: h * (.24 + ac(.2)), b: 8 + ac(22), f: ac(TAU), q: 3 + ac(4), cor: CORES[Math.floor(ac(5))] }));
+  const estandarte = (x, k) => { const W = Math.min(74, w * .095), H = Math.min(h * .72, W * 3.4), y = -H - 20 + (H + 14) * k; em(g, x, y, 0, 1, () => {
+    g.fillStyle = '#2b4fb0'; g.strokeStyle = tinta; g.lineWidth = 3; g.lineJoin = 'round'; g.beginPath(); g.moveTo(-W / 2, 0); g.lineTo(W / 2, 0); g.lineTo(W / 2, H); g.lineTo(0, H - W * .38); g.lineTo(-W / 2, H); g.closePath(); g.fill(); g.stroke();
+    g.strokeStyle = '#ffd24a'; g.lineWidth = 3; g.beginPath(); g.moveTo(-W / 2 + 7, 4); g.lineTo(-W / 2 + 7, H - 16); g.lineTo(0, H - W * .38 - 11); g.lineTo(W / 2 - 7, H - 16); g.lineTo(W / 2 - 7, 4); g.stroke();
+    bx(g, '#ffd24a', -W / 2 - 6, -5, W + 12, 10, 5, 2.4); brilho(g, 0, H * .42, W * .6, '#ffe27a', .5); estrela(g, 0, H * .42, W / 30); }); };
+  let ini = 0, para = false; const passo = agora => {
+    if (para || !cv.isConnected) return; ini ||= agora; const t = (agora - ini) / 1000; g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, w, h); g.lineCap = g.lineJoin = 'round';
+    const q = Math.min(1, t / .8), cai = calma ? 1 : 1 + 2.4 * Math.pow(q - 1, 3) + 1.4 * Math.pow(q - 1, 2); for (const x of [Math.max(46, w * .075), w - Math.max(46, w * .075)]) estandarte(x, cai);
+    for (const f of fogos) { const u = t - f.t; if (u < 0) continue;
+      if (u < .5) { const k = u / .5, y = h - (h - f.y) * (1 - (1 - k) * (1 - k)); g.strokeStyle = '#ffe9a8'; g.globalAlpha = .9; g.lineWidth = 3; g.beginPath(); g.moveTo(f.x, y); g.lineTo(f.x, y + 26 * (1 - k)); g.stroke(); g.globalAlpha = 1; continue; }
+      if (!f.ja) { f.ja = true; aoEstourar?.(); } const k = (u - .5) / 1.15; if (k >= 1) continue; const e = 1 - Math.pow(1 - k, 3); if (k < .3) brilho(g, f.x, f.y, f.r * .9, f.cor, (1 - k / .3) * .8);
+      g.globalAlpha = 1 - k * k; for (const [a, v] of f.p) { const x = f.x + Math.cos(a) * f.r * v * e, y = f.y + Math.sin(a) * f.r * v * e + 34 * k * k, m = Math.max(0, e - .16); g.strokeStyle = f.cor; g.lineWidth = 2.6; g.beginPath(); g.moveTo(f.x + Math.cos(a) * f.r * v * m, f.y + Math.sin(a) * f.r * v * m + 34 * k * k); g.lineTo(x, y); g.stroke(); g.fillStyle = '#fff'; g.beginPath(); g.arc(x, y, 1.9, 0, TAU); g.fill(); } g.globalAlpha = 1; }
+    for (const p of papel) { const u = t - p.t; if (u < 0) continue; const y = u * p.v - 12; if (y > h + 12) continue; g.save(); g.translate(p.x + Math.sin(u * 2.4 + p.f) * p.b, y); g.rotate(u * 3 + p.f); g.scale(1, Math.cos(u * 6 + p.f)); g.fillStyle = p.cor; g.fillRect(-p.q, -p.q * .6, p.q * 2, p.q * 1.2); g.restore(); }
+    if (t < (calma ? .1 : 8)) requestAnimationFrame(passo);
+  }; requestAnimationFrame(passo); return () => { para = true; };
+};
 }
