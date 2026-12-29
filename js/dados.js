@@ -48,6 +48,16 @@ globalThis.TORRES = {
     n: [{ custo: 160, dano: 32, cad: 1.6, alc: 190, saltos: 3 }, { custo: 190, dano: 58, cad: 1.55, alc: 200, saltos: 4 }, { custo: 270, dano: 95, cad: 1.5, alc: 215, saltos: 5 }],
     esp: [{ id: 'trovao', custo: 420, dano: 170, cad: 1.6, alc: 225, saltos: 5, atordoa: .5, nome: ['Ira do Trovão', 'Thunder Wrath', 'Ira del Trueno'], desc: ['O raio fica mais forte e ainda deixa os inimigos tontos por um instante', 'The lightning gets stronger and also stuns enemies for a moment', 'El rayo es más fuerte y además aturde a los enemigos por un instante'] },
       { id: 'eterna', custo: 420, dano: 120, cad: 1.2, alc: 230, saltos: 10, nome: ['Tormenta Eterna', 'Endless Storm', 'Tormenta Eterna'], desc: ['O raio continua pulando até acertar 10 inimigos', 'The lightning keeps jumping until it hits 10 enemies', 'El rayo sigue saltando hasta alcanzar a 10 enemigos'] }] },
+  // não atira: arma espinhos na estrada, no máximo "guarda" de cada vez
+  armadilheiro: { fase: 27, tipo: 'fis', nome: ['Armadilheiro', 'Trapper', 'Trampero'], desc: ['Arma espinhos na estrada e repõe os que foram usados, mas eles não pegam quem voa', 'Sets spikes on the road and replaces the used ones, but they can’t catch flyers', 'Pone pinchos en el camino y repone los usados, pero no atrapan a los que vuelan'],
+    n: [{ custo: 110, dano: 70, cad: 2.4, alc: 165, area: 34, guarda: 3 }, { custo: 140, dano: 125, cad: 2.2, alc: 175, area: 36, guarda: 4 }, { custo: 200, dano: 210, cad: 2, alc: 190, area: 38, guarda: 5 }],
+    esp: [{ id: 'minas', custo: 370, dano: 290, cad: 2.1, alc: 200, area: 82, guarda: 5, mina: true, nome: ['Minas de Pólvora', 'Powder Mines', 'Minas de Pólvora'], desc: ['A armadilha explode e acerta todo mundo que estiver em volta', 'The trap blows up and hits everyone around it', 'La trampa explota y alcanza a todos los que estén alrededor'] },
+      { id: 'lacos', custo: 340, dano: 230, cad: 1.7, alc: 200, area: 42, guarda: 6, prende: 1.5, nome: ['Laços de Caça', 'Hunting Snares', 'Lazos de Caza'], desc: ['Prende o inimigo no lugar por um tempinho, mas os chefes se soltam mais rápido', 'Holds enemies in place for a moment, but bosses break free sooner', 'Atrapa al enemigo por un momento, pero los jefes se sueltan antes'] }] },
+  // forte, longe e ritmo: bônus das torres dentro do alcance. Vale só o melhor farol, eles não somam.
+  farol: { fase: 37, ar: true, tipo: 'mag', nome: ['Farol Real', 'Royal Beacon', 'Faro Real'], desc: ['A luz deixa as torres vizinhas mais fortes e com mais alcance, e ainda mostra os invisíveis', 'Its light makes nearby towers stronger with longer range, and it reveals the invisible', 'Su luz da más fuerza y alcance a las torres vecinas, y además muestra a los invisibles'],
+    n: [{ custo: 140, dano: 14, cad: 1.2, alc: 125, forte: .1, longe: .05 }, { custo: 160, dano: 24, cad: 1.2, alc: 130, forte: .15, longe: .07 }, { custo: 220, dano: 40, cad: 1.1, alc: 135, forte: .2, longe: .1 }],
+    esp: [{ id: 'chama', custo: 380, dano: 60, cad: 1, alc: 165, forte: .2, longe: .1, ritmo: .12, nome: ['Chama da Guerra', 'War Flame', 'Llama de Guerra'], desc: ['A luz chega mais longe, e as torres vizinhas também atiram mais rápido', 'The light reaches farther, and nearby towers also shoot faster', 'La luz llega más lejos, y las torres vecinas también disparan más rápido'] },
+      { id: 'sagrada', custo: 380, dano: 34, cad: 1, alc: 165, forte: .2, longe: .1, queima: 24, nome: ['Luz Sagrada', 'Holy Light', 'Luz Sagrada'], desc: ['Queima os inimigos que passam pela luz e corta as defesas deles pela metade', 'Burns enemies that walk into the light and cuts their defenses in half', 'Quema a los enemigos que pasan por la luz y reduce sus defensas a la mitad'] }] },
 };
 globalThis.FASE_ESP = 6; // fase que libera as especializações
 
@@ -144,6 +154,8 @@ const magia4 = t => [t, ['Tempo de recarga −15%', 'Recharge time −15%', 'Tie
 const MAGIA4 = { meteoro: magia4(['Dano do fogo +25%', 'Fire damage +25%', 'Daño del fuego +25%']), reforco: magia4(['Vida e dano deles +25%', 'Their health and damage +25%', 'Su vida y daño +25%']), inverno: magia4(['Congela por mais tempo +25%', 'Freezes for longer +25%', 'Congela por más tiempo +25%']) };
 // O que cada melhoria faz de verdade, mostrado na Academia. Torres e aliados usam a própria descrição.
 const EXPLICA = {
+  armadilheiro: ['Ele arma espinhos na estrada, e o alcance é até onde as armadilhas podem ficar', 'He sets spikes on the road, and range is how far away the traps can be', 'Pone pinchos en el camino, y el alcance es hasta dónde pueden quedar las trampas'],
+  farol: ['A luz fortalece as torres vizinhas, e dois faróis perto da mesma torre não somam', 'The light boosts nearby towers, and two beacons near the same tower don’t add up', 'La luz refuerza las torres vecinas, y dos faros cerca de la misma torre no se suman'],
   quartel: ['Os soldados seguram os inimigos na estrada, e o alcance é até onde você pode mandar eles', 'Soldiers hold enemies on the road, and range is how far away you can send them', 'Los soldados frenan a los enemigos en el camino, y el alcance es hasta dónde puedes enviarlos'],
   meteoro: ['Faz chover fogo no lugar que você tocar, e a recarga é a espera até poder usar de novo', 'Makes fire rain wherever you tap, and recharge is the wait before you can use it again', 'Hace llover fuego donde toques, y la recarga es la espera hasta poder usarlo otra vez'],
   reforco: ['Chama dois soldados por 22 segundos, e a recarga é a espera até poder chamar de novo', 'Calls two soldiers for 22 seconds, and recharge is the wait before you can call again', 'Llama a dos soldados por 22 segundos, y la recarga es la espera hasta poder llamar otra vez'],
@@ -169,6 +181,7 @@ globalThis.MELHORIAS = {
   golpes: { grupo: 'reino', nome: ['Golpes Rápidos', 'Swift Strikes', 'Golpes Rápidos'], graus: quatro(['O herói ataca 8% mais rápido', 'Hero attacks 8% faster', 'El héroe ataca 8% más rápido']) },
 };
 MELHORIAS.quartel.graus = [['Dano e vida deles +10%', 'Their damage and health +10%', 'Su daño y vida +10%'], TORRE4[1], ['Dano e vida deles +15%', 'Their damage and health +15%', 'Su daño y vida +15%'], TORRE4[3]];
+MELHORIAS.farol.graus = [['Força da luz +10%', 'Light strength +10%', 'Fuerza de la luz +10%'], ['Alcance da luz +8%', 'Light range +8%', 'Alcance de la luz +8%'], ['Força da luz +15%', 'Light strength +15%', 'Fuerza de la luz +15%'], TORRE4[3]];
 for (const id in MELHORIAS) MELHORIAS[id].desc = EXPLICA[id] || (TORRES[id] || ALIADOS[id]).desc;
 
 globalThis.xpDaFase = (fase, venceu) => Math.round((60 + fase * 25) * (venceu ? 1 : .35)); // heróis no banco ganham metade
@@ -188,7 +201,7 @@ globalThis.CONQUISTAS = [
   { id: 'abates10000', meta: 10000, q: e => e.abates, nome: ['Terror das Hordas', 'Bane of Hordes', 'Terror de las Hordas'], desc: ['Derrote 10.000 inimigos', 'Defeat 10,000 enemies', 'Derrota 10.000 enemigos'] },
   { id: 'chefes10', meta: 10, q: e => e.chefes, nome: ['Caçador de Chefes', 'Boss Hunter', 'Cazador de Jefes'], desc: ['Derrote 10 chefes', 'Defeat 10 bosses', 'Derrota 10 jefes'] },
   { id: 'torres300', meta: 300, q: e => e.torres, nome: ['Arquiteto', 'Architect', 'Arquitecto'], desc: ['Construa 300 torres', 'Build 300 towers', 'Construye 300 torres'] },
-  { id: 'esp16', meta: 16, q: e => e.especs, nome: ['Mestre de Armas', 'Weapons Master', 'Maestro de Armas'], desc: ['Use as 16 especializações', 'Use all 16 specializations', 'Usa las 16 especializaciones'] },
+  { id: 'esp16', meta: 20, q: e => e.especs, nome: ['Mestre de Armas', 'Weapons Master', 'Maestro de Armas'], desc: ['Use as 20 especializações', 'Use all 20 specializations', 'Usa las 20 especializaciones'] },
   { id: 'cedo100', meta: 100, q: e => e.cedo, nome: ['Podem Vir!', 'Bring It On!', '¡Que Vengan!'], desc: ['Chame 100 ondas antes da hora', 'Call 100 waves early', 'Llama 100 oleadas antes de tiempo'] },
   { id: 'magias100', meta: 100, q: e => e.magias, nome: ['Grimório Gasto', 'Worn Grimoire', 'Grimorio Gastado'], desc: ['Lance 100 magias', 'Cast 100 spells', 'Lanza 100 hechizos'] },
   { id: 'heroi20', meta: HEROI_MAX, q: e => e.nivelHeroi, nome: ['Herói Lendário', 'Legendary Hero', 'Héroe Legendario'], desc: ['Leve um herói ao nível 20', 'Get a hero to level 20', 'Lleva un héroe al nivel 20'] },

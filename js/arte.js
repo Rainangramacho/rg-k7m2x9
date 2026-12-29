@@ -168,6 +168,13 @@ const torre = (g, tipo, n, esp) => {
     corpo(g, 58, 50, 24 + n * 4, n > 1 ? PEDRA : '#a47a4e'); bx(g, '#8a6440', -31, -34 - n * 4, 62, 12, 3, 3); for (const s of [-1, 1]) bx(g, ouro ? detalhe : '#6f5034', s * 28 - 4, -42 - n * 4, 8, 14, 2, 2.2); if (n > 2) sv(g, ouro ? (esp ? '#7d3aa8' : '#c0392f') : '#3f6fb5', `M-10 ${-28 - n * 3}H10V0L0 -7L-10 0Z`, 2.2);
   } else if (tipo === 'alquimista') {
     const t = ouro ? (esp ? '#d9a62b' : '#4a6b2f') : '#4f8f5a'; bx(g, '#b99a72', -27, -36, 54, 50, 4, 3); li(g, '#7b5836', 'M-27 -12H27M-10 -36V-12M12 -12V14', 4, 1); bx(g, '#c8f07a', -21, -30, 9, 12, 3, 2); bx(g, '#3b2822', -9, -4, 16, 18, 5, 2.4); telhado(g, 68, -34, 24 + n * 4, t); bx(g, '#7c706a', 12, -64 - n * 2, 11, 24, 2, 2.5); ci(g, '#3b3034', -4, -60 - n * 5, 14, 11, 3); ci(g, ouro && esp ? '#ffd84a' : '#a6e04a', -4, -67 - n * 5, 11, 4, 2); if (n > 1) for (const [x, c] of [[-22, '#e86fa0'], [22, '#6fc3e8']].slice(0, n - 1)) em(g, x, 10, 0, 1, () => { bx(g, '#dfe8ec', -2.5, -15, 5, 7, 1, 1.8); ci(g, c, 0, -4, 6, 6, 2); });
+  } else if (tipo === 'armadilheiro') {
+    const c = n > 1 ? PEDRA : '#a47a4e', b = 20 + n * 4, pano = ouro ? (esp ? '#7a5a2c' : '#a8322a') : '#5d7a3c'; for (const s of [-1, 1]) for (const [x, k] of [[37, 1], [30, .8]].slice(0, n > 2 ? 2 : 1)) em(g, s * x, 12, s * .35, k, () => sv(g, '#d9b98a', 'M-5 4L-4 -22L0 -31L4 -22L5 4Z', 2.2));
+    corpo(g, 60, 52, b, c); bx(g, '#8a6440', -31, -b - 5, 62, 12, 3, 3); for (let i = 0; i < 5; i++) sv(g, i % 2 ? '#c9d0d8' : '#e4e9ee', `M${-30 + i * 13} ${-b - 5}l4 -12l4 12Z`, 2); sv(g, pano, `M-15 ${-b + 6}H15V${-b + 22}L0 ${-b + 29}L-15 ${-b + 22}Z`, 2.4);
+    if (ouro && !esp) { ci(g, '#2f3038', 0, -b + 16, 6.5, 6.5, 2); li(g, '#ffb52e', `M4 ${-b + 11}l4 -4`, 2, 1); } else if (ouro) { ci(g, null, 0, -b + 15, 6, 5, 5.5); g.strokeStyle = '#f0d9a0'; g.lineWidth = 2.6; g.stroke(); } else li(g, '#eef2f5', `M-9 ${-b + 19}l3 -7l3 7l3 -7l3 7l3 -7l3 7`, 2, 1.2);
+  } else if (tipo === 'farol') {
+    const t = ouro ? (esp ? '#e7b53c' : '#c0392f') : '#3f6fb5', y = -h + 6, w = z => 46 - 18 * (14 - z) / (14 - y); corpo(g, 46, 28, h - 6, '#e6dcc6'); for (let i = 0; i < Math.min(3, n); i++) { const a = 2 - i * 16, b = a - 8; sv(g, t, `M${-w(a) / 2} ${a}Q0 ${a + 5} ${w(a) / 2} ${a}L${w(b) / 2} ${b}Q0 ${b + 5} ${-w(b) / 2} ${b}Z`, 1.6); }
+    sv(g, '#3b2822', 'M-6 17V6Q-6 0 0 0Q6 0 6 6V17Z', 2.4); bx(g, '#7c706a', -20, y - 4, 40, 8, 3, 2.6); bx(g, '#ffe9a0', -11, y - 24, 22, 20, 2, 2.4); li(g, '#5c5450', `M-15 ${y - 4}V${y - 11}M15 ${y - 4}V${y - 11}M-16 ${y - 11}H-11M11 ${y - 11}H16`, 2, 1); sv(g, t, `M-17 ${y - 23}Q0 ${y - 18} 17 ${y - 23}L0 ${y - 41}Z`, 2.8); ci(g, ouro ? '#ffe28a' : '#d9d2c4', 0, y - 42, 3.4, 3.4, 2);
   } else {
     corpo(g, 46, 28, h + 4, '#6d7488'); for (let i = 0; i < n; i++) bx(g, ouro ? detalhe : '#c98a4a', -20 + i * 2, -14 - i * 13, 40 - i * 4, 7, 3, 2.2); li(g, '#c98a4a', `M0 ${-h - 2}V${-h - 16}`, 7, 2.5); if (n > 2) for (const s of [-1, 1]) li(g, '#c98a4a', `M${s * 12} ${-h}L${s * 20} ${-h - 16}`, 4, 2);
   }
@@ -181,6 +188,8 @@ const topo = (g, T, t) => {
   else if (T.tipo === 'gelo') { const y = -h - 12 + Math.sin(t * 2.4) * 2.5, e = (.8 + n * .1) * (k < .2 ? 1.2 : 1); brilho(g, 0, y, 34, '#aee9ff', .7); em(g, 0, y, 0, e, () => { sv(g, '#8fdcfb', 'M0 -24L12 -6L7 16H-7L-12 -6Z', 2.6); sv(g, '#e8faff', 'M0 -21L-9 -5L-5 13L-1 -4Z', 0); if (n > 3) sv(g, esp ? '#c9b8ff' : '#ffffff', 'M0 -12L5 -2L0 9L-5 -2Z', 1.5); }); }
   else if (T.tipo === 'balista') em(g, 0, -42 - n * 4, a, .82 + n * .07, () => { const s = k < .5 ? 0 : 1, c = n > 3 ? '#e7b53c' : '#8a5a30'; bx(g, '#7b5232', -20, -5, 44, 10, 3, 2.6); li(g, c, 'M12 0Q14 -16 2 -29M12 0Q14 16 2 29', 5, 2.4); li(g, '#f4ecd8', `M2 -29L${s ? -14 : 8} 0L2 29`, 1.6, .8); if (s) { li(g, '#d6dbe2', 'M-14 0H28', 3, 1.6); sv(g, '#e8edf2', 'M38 0L26 -6V6Z', 2); } });
   else if (T.tipo === 'alquimista') { const c = esp === 1 ? '#ffe27a' : '#c3f06a'; for (let i = 0; i < 3; i++) { const f = (t * .7 + i / 3) % 1; g.globalAlpha = 1 - f; ci(g, c, -4 + Math.sin(i * 4 + t) * 7, -68 - n * 5 - f * 24, 2 + f * 3, 2 + f * 3, 1.2); } g.globalAlpha = 1; }
+  else if (T.tipo === 'armadilheiro') em(g, 0, -28 - n * 4 + (k < .3 ? -4 : 0), 0, 1, () => { g.scale(dir, 1); const c = n > 3 ? (esp ? '#7a5a2c' : '#a8322a') : '#5d7a3c'; bx(g, '#7b5232', -7, -15, 14, 16, 4, 2.2); ci(g, '#f0c49a', 1, -21, 7.5, 7.5, 2.2); sv(g, c, 'M-10 -14Q-13 -33 1 -34Q10 -33 10 -24Q2 -29 -2 -23Q-4 -16 -10 -14Z', 2.2); ci(g, tinta, 4, -21, 1.2, 1.6, 0); if (k > .3) { li(g, c, 'M4 -11L13 -14', 4, 1.8); if (esp === 0) { ci(g, '#2f3038', 17, -17, 5.5, 5.5, 2); ci(g, '#ffb52e', 20, -23, 2, 2, 0); } else if (esp === 1) { ci(g, null, 17, -16, 5, 6, 5); g.strokeStyle = '#f0d9a0'; g.lineWidth = 2.4; g.stroke(); } else li(g, '#d6dbe2', 'M12 -20l3 6l3 -6l3 6', 2, 1.4); } else li(g, c, 'M4 -11L15 -4', 4, 1.8); });
+  else if (T.tipo === 'farol') { const y = -h - 8, c = esp === 1 ? '#fff6cf' : esp === 0 ? '#ff9a3a' : '#ffe08a', e = 1 + Math.sin(t * 7 + T.id) * .08 + (k < .2 ? .3 : 0); g.save(); g.globalAlpha *= .3; g.fillStyle = c; for (const q of [0, Math.PI]) { const b = t * .9 + q, x = Math.cos(b) * 74, z = Math.sin(b) * 26; g.beginPath(); g.moveTo(0, y); g.lineTo(x - z * .35, y + z - 11); g.lineTo(x + z * .35, y + z + 11); g.fill(); } g.restore(); brilho(g, 0, y, 38 * e, c, .85); em(g, 0, y + 7, 0, .42 * e, () => { sv(g, esp === 1 ? '#ffd766' : '#ff7b22', 'M-9 0Q-12 -12 -3 -18Q-2 -26 2 -30Q4 -20 9 -14Q13 -4 7 0Z', 0); sv(g, esp === 1 ? '#ffffff' : '#ffd54a', 'M-5 0Q-6 -8 0 -14Q6 -8 5 0Z', 0); }); }
   else if (T.tipo === 'tempestade') { const y = -h - 24, e = k < .2 ? 1.3 : 1, c = esp === 0 ? '#ffe46b' : '#8fe0ff'; brilho(g, 0, y, 32 * e, c, .8); ci(g, '#d9e6f2', 0, y, (8 + n) * e, (8 + n) * e, 2.6); ci(g, '#fff', -3, y - 3, 3, 3, 0); if (Math.sin(t * 11 + T.id) > .1) { let s = 'M0 ' + y; const b = Math.floor(t * 13) + T.id; for (let i = 1; i < 4; i++) s += `L${Math.cos(b * 2.4) * i * 7 + (i % 2 ? 4 : -4)} ${y + Math.sin(b * 2.4) * i * 7}`; li(g, c, s, 2, 0); } }
 };
 
@@ -283,6 +292,14 @@ const quadro = (tipo, i) => { // i: 0-7 andando, 8-9 atacando
   const k = tipo + i; let f = folhas.get(k); if (f) return f; const s = escala(tipo), w = 150 * s, h = 105 * s, c = canvas(w * escalaTela, h * escalaTela), g = c.getContext('2d'); g.scale(escalaTela, escalaTela); g.translate(w / 2, h * .82); figura(g, tipo, i < 8 ? i / 8 : 0, i < 8 ? 0 : i === 8 ? .5 : 1);
   f = { c, x: -w / 2, y: -h * .82, w, h }; folhas.set(k, f); return f;
 };
+// armadilhas no chão: espinhos, mina e laço
+const armadilha = (g, a) => {
+  ci(g, '#00000030', 1, 3, 19, 8, 0);
+  if (a.mina) { ci(g, '#2f3038', 0, 0, 12, 9, 2.4); ci(g, '#565a68', -3, -3, 5, 3, 0); li(g, '#d9b98a', 'M6 -6Q12 -12 10 -17', 2, 1.2); ci(g, '#ffb52e', 10, -18, 3, 3, 1); return; }
+  if (a.prende) { ci(g, null, 0, 0, 15, 8, 6); g.strokeStyle = '#e8cf94'; g.lineWidth = 3; g.stroke(); li(g, '#e8cf94', 'M14 2L23 7', 3, 1.5); bx(g, '#8a5a30', 21, 0, 5, 10, 1, 1.8); return; }
+  sv(g, '#6b5a4c', 'M-17 2Q-15 -4 0 -4Q15 -4 17 2Q14 8 0 8Q-14 8 -17 2Z', 2); for (const [x, y] of [[-10, 0], [0, -2], [10, 0], [-5, 5], [6, 5]]) sv(g, '#dfe5ea', `M${x - 3.4} ${y}L${x} ${y - 13}L${x + 3.4} ${y}Z`, 1.7);
+};
+const quadroArma = a => { const k = 'A' + (a.mina ? 1 : a.prende ? 2 : 0); let f = folhas.get(k); if (f) return f; const c = canvas(64 * escalaTela, 50 * escalaTela), g = c.getContext('2d'); g.scale(escalaTela, escalaTela); g.translate(32, 32); armadilha(g, a); f = { c, x: -32, y: -32, w: 64, h: 50 }; folhas.set(k, f); return f; };
 const quadroTorre = (tipo, n, esp) => { const k = 'T' + tipo + n + (esp ?? ''); let f = folhas.get(k); if (f) return f; const c = canvas(110 * escalaTela, 150 * escalaTela), g = c.getContext('2d'); g.scale(escalaTela, escalaTela); g.translate(50, 110); torre(g, tipo, n, esp); f = { c, x: -50, y: -110, w: 110, h: 150 }; folhas.set(k, f); return f; };
 
 // ---------------------------------------------------------------- ícones da interface
@@ -303,5 +320,5 @@ const icone = (c, nome) => {
   else if (t === 'gente') { const s = escala(id), e = Math.min(w, h) / ((['dragao', 'wyvern', 'kraken'].includes(id) ? 88 : 66) * s); g.scale(e, e); g.translate(0, (id === 'dragao' ? 30 : 26) * s); figura(g, id, .1); }
   else { const e = Math.min(w, h) / 44; g.scale(e, e); ICONES[t]?.(g); }
 };
-globalThis.Arte = { fundo, castelo, torre, topo, figura, quadro, quadroTorre, QUADROS, icone, brilho, TEMAS, ICONES, tom, alturaT, liquido, arvore, pedra, li, sv, ci, bx, em, escala, canvas, ajustar(e) { if (Math.abs(e - escalaTela) > .001) { escalaTela = e; folhas.clear(); } } };
+globalThis.Arte = { fundo, castelo, torre, topo, figura, quadro, quadroTorre, quadroArma, QUADROS, icone, brilho, TEMAS, ICONES, tom, alturaT, liquido, arvore, pedra, li, sv, ci, bx, em, escala, canvas, ajustar(e) { if (Math.abs(e - escalaTela) > .001) { escalaTela = e; folhas.clear(); } } };
 }
