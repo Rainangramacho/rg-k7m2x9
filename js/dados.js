@@ -203,10 +203,34 @@ globalThis.estrelasPor = (vidas, max) => vidas >= max * .9 ? 3 : vidas >= max * 
 
 // Tesouro do Reino: quem vence gastando pouco ganha Coroas. sobra = parte do ouro gerado na fase que não foi gasta.
 globalThis.coroasPor = (sobra, modo) => { const n = sobra >= .5 ? 3 : sobra >= .35 ? 2 : sobra >= .2 ? 1 : 0; return modo === 'heroico' ? n * 2 : modo === 'novato' ? Math.min(1, n) : n; };
+// Pacotes vendidos por dinheiro na loja do Google: só enfeite, nunca força. ref é o preço de referência, usado enquanto a loja não informa o de verdade.
+globalThis.PACOTES = {
+  natal: { ref: 'R$ 7,90', nome: ['Natal', 'Christmas', 'Navidad'], desc: ['Os 4 heróis, as torres e o castelo prontos para a ceia', 'All 4 heroes, the towers and the castle ready for Christmas', 'Los 4 héroes, las torres y el castillo listos para la cena'] },
+  halloween: { ref: 'R$ 7,90', nome: ['Halloween', 'Halloween', 'Halloween'], desc: ['Os 4 heróis, as torres e o castelo em clima de susto', 'All 4 heroes, the towers and the castle looking spooky', 'Los 4 héroes, las torres y el castillo que dan miedo'] },
+  apoiador: { ref: 'R$ 9,90', nome: ['Apoiador', 'Supporter', 'Mecenas'], desc: ['Visual da Guarda Real, selo na tela inicial e seu nome nos créditos', 'Royal Guard looks, a supporter badge and your name in the credits', 'Aspecto de la Guardia Real, sello en el inicio y tu nombre en los créditos'] },
+};
 globalThis.COROAS_CONQUISTA = 10; // cada conquista paga uma vez
 globalThis.COROAS_FASE = 6; // o máximo de uma fase: 50% de sobra no Heroico
 // Mercado: só aparência, nada aqui muda a força. usa = onde veste (um herói, 'torres' ou 'castelo'). O desenho fica em arte.js.
 globalThis.VISUAIS = {
+  'aldric-natal': { usa: 'aldric', pacote: 'natal', nome: ['Cavaleiro Noel', 'Santa Knight', 'Caballero Noel'] },
+  'liana-natal': { usa: 'liana', pacote: 'natal', nome: ['Duende do Natal', 'Christmas Elf', 'Duende Navideña'] },
+  'thorin-natal': { usa: 'thorin', pacote: 'natal', nome: ['Anão Rena', 'Reindeer Dwarf', 'Enano Reno'] },
+  'morgana-natal': { usa: 'morgana', pacote: 'natal', nome: ['Dama do Pinheiro', 'Lady of the Pine', 'Dama del Pino'] },
+  'torres-natal': { usa: 'torres', pacote: 'natal', nome: ['Torres de Natal', 'Christmas Towers', 'Torres Navideñas'] },
+  'castelo-natal': { usa: 'castelo', pacote: 'natal', nome: ['Castelo de Natal', 'Christmas Castle', 'Castillo Navideño'] },
+  'aldric-halloween': { usa: 'aldric', pacote: 'halloween', nome: ['Cabeça de Abóbora', 'Pumpkin Head', 'Cabeza de Calabaza'] },
+  'liana-halloween': { usa: 'liana', pacote: 'halloween', nome: ['Gata Preta', 'Black Cat', 'Gata Negra'] },
+  'thorin-halloween': { usa: 'thorin', pacote: 'halloween', nome: ['Anão Remendado', 'Patchwork Dwarf', 'Enano Remendado'] },
+  'morgana-halloween': { usa: 'morgana', pacote: 'halloween', nome: ['Noiva Fantasma', 'Ghost Bride', 'Novia Fantasma'] },
+  'torres-halloween': { usa: 'torres', pacote: 'halloween', nome: ['Torres Assombradas', 'Haunted Towers', 'Torres Embrujadas'] },
+  'castelo-halloween': { usa: 'castelo', pacote: 'halloween', nome: ['Castelo Assombrado', 'Haunted Castle', 'Castillo Embrujado'] },
+  'aldric-apoiador': { usa: 'aldric', pacote: 'apoiador', nome: ['Guarda Real', 'Royal Guard', 'Guardia Real'] },
+  'liana-apoiador': { usa: 'liana', pacote: 'apoiador', nome: ['Arqueira Real', 'Royal Archer', 'Arquera Real'] },
+  'thorin-apoiador': { usa: 'thorin', pacote: 'apoiador', nome: ['Martelo Real', 'Royal Hammer', 'Martillo Real'] },
+  'morgana-apoiador': { usa: 'morgana', pacote: 'apoiador', nome: ['Maga da Luz', 'Mage of Light', 'Maga de la Luz'] },
+  'torres-apoiador': { usa: 'torres', pacote: 'apoiador', nome: ['Torres Reais', 'Royal Towers', 'Torres Reales'] },
+  'castelo-apoiador': { usa: 'castelo', pacote: 'apoiador', nome: ['Castelo Real', 'Royal Castle', 'Castillo Real'] },
   'aldric-ouro': { usa: 'aldric', preco: 12, nome: ['Armadura Dourada', 'Golden Armor', 'Armadura Dorada'] },
   'aldric-negro': { usa: 'aldric', preco: 18, nome: ['Cavaleiro da Noite', 'Night Knight', 'Caballero de la Noche'] },
   'aldric-samurai': { usa: 'aldric', preco: 8, nome: ['Samurai', 'Samurai', 'Samurái'] },

@@ -403,8 +403,9 @@ const icone = (c, nome) => {
   else if (t === 'gente') { const s = escala(id), e = Math.min(w, h) / ((['dragao', 'wyvern', 'kraken'].includes(id) ? 88 : VISUAIS[id] ? 76 : 66) * s); g.scale(e, e); g.translate(0, (id === 'dragao' || VISUAIS[id] ? 30 : 26) * s); figura(g, id, .1); }
   else if (t === 'mapa') { const m = lerMapa(+id), W = w * d, H = h * d, z = Math.max(W / (COLUNAS * CASA), H / (LINHAS * CASA)); fundo(g, W, H, { x: (W - COLUNAS * CASA * z) / 2, y: (H - LINHAS * CASA * z) / 2, e: z }, m); g.setTransform(z, 0, 0, z, (W - COLUNAS * CASA * z) / 2 + m.fim.x * z, (H - LINHAS * CASA * z) / 2 + m.fim.y * z); castelo(g, m.regiao); }
   else if (t === 'visual' && id.startsWith('torres')) { const e = Math.min(w, h) / 146; g.scale(e, e); g.translate(0, 38); for (const [tp, x, nv] of [['arqueiro', -31, 3], ['canhao', 33, 3]]) em(g, x, 0, 0, 1, () => { torre(g, tp, nv, null, id); topo(g, { tipo: tp, nivel: nv, esp: null, ang: -.35, tirou: 9, id: 1 }, .4, id); }); }
+  else if (t === 'pacote') Arte.cenaPacote(g, Math.min(w, h * 1.95), id);
   else if (t === 'visual' && id.startsWith('castelo')) { const e = Math.min(w, h) / 212; g.scale(e, e); g.translate(0, 88); castelo(g, 0, .4, 0, id); }
   else { const e = Math.min(w, h) / 44; g.scale(e, e); ICONES[t]?.(g); }
 };
-globalThis.Arte = { usar, visual, fundo, castelo, torre, topo, figura, quadro, quadroTorre, quadroArma, QUADROS, icone, brilho, TEMAS, ICONES, tom, alturaT, liquido, arvore, pedra, li, sv, ci, bx, em, escala, canvas, ajustar(e) { if (Math.abs(e - escalaTela) > .001) { escalaTela = e; folhas.clear(); } } };
+globalThis.Arte = { TINTAS, ENFEITE, CASTELOS, ENFEITE_CASTELO, TOPOS, CAB, GENTE, tintura, barba, usar, visual, fundo, castelo, torre, topo, figura, quadro, quadroTorre, quadroArma, QUADROS, icone, brilho, TEMAS, ICONES, tom, alturaT, liquido, arvore, pedra, li, sv, ci, bx, em, escala, canvas, ajustar(e) { if (Math.abs(e - escalaTela) > .001) { escalaTela = e; folhas.clear(); } } };
 }

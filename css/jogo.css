@@ -110,3 +110,9 @@ aside { width: 270px; flex: none; display: flex; flex-direction: column; gap: 7p
 .lin small { display: block; line-height: 1.25; } .lin .chave { flex: none; } .selo { position: absolute; left: calc(12px + var(--ee, 0px)); top: 12px; background: #6d3fa8; color: #fff; border: 2.5px solid var(--tinta); border-radius: 99px; padding: 3px 13px; font-size: 14px; font-weight: 900; }
 .merc .seg { flex-wrap: nowrap; align-items: center; } .merc .quem { margin-left: auto; display: flex; gap: 5px; } .merc .quem button { padding: 0; width: 44px; height: 42px; display: grid; place-items: center; } .merc .quem .ic { width: 36px; height: 36px; }
 .mais { display: inline-flex; align-items: center; gap: 2px; font: 900 14px/1 Nunito, sans-serif; color: #6d3fa8; margin-left: 8px; vertical-align: middle; } .mais .ic, #aviso .mais .ic { width: 18px; height: 18px; } .mais.pago { opacity: .55; }
+
+/* pacotes da loja, selo do apoiador e nome nos créditos */
+.selos { position: absolute; left: calc(12px + var(--ee, 0px)); top: 12px; display: flex; gap: 8px; } .selos .selo { position: static; display: flex; align-items: center; gap: 5px; } .selo.apoio { background: #2b4fb0; } .selo .ic { width: 18px; height: 18px; }
+.merc .herois .pacote { flex-basis: 244px; } .merc .pacote .gm { width: 214px !important; height: 112px !important; } .merc .pacote small { flex: none; min-height: 2.4em; } .ajustes input[type="text"] { height: 38px; padding: 0 12px; border: 2.5px solid var(--tinta); border-radius: 10px; background: #fff8e6; color: var(--tinta); font: inherit; user-select: text; -webkit-user-select: text; }
+@media (max-height: 400px) { .merc .pacote .gm { height: 76px !important; } .merc .gg { width: 82px !important; height: 82px !important; } }
+@media (max-width: 760px) { .merc .seg { gap: 5px; } .merc .seg > button { padding: 4px 10px; font-size: 13.5px; } .merc .quem { gap: 4px; } .merc .quem button { width: 40px; } .merc .quem .ic { width: 32px; height: 32px; } }
