@@ -150,11 +150,11 @@ globalThis.MAGIAS = {
 
 // Aliados: liberados e melhorados na Academia, um por fase. Ninguém ataca eles. dano e cura crescem com a campanha, como as magias.
 globalThis.ALIADOS = {
-  loboguerra: { fase: 7, custo: [3, 3, 4, 5], vel: 185, dano: 13, cad: .7, nome: ['Lobo de Guerra', 'War Wolf', 'Lobo de Guerra'], desc: ['Corre atrás dos inimigos mais rápidos, e a mordida ainda deixa eles lentos', 'He chases the fastest enemies, and his bite slows them down too', 'Persigue a los enemigos más rápidos, y su mordida además los vuelve lentos'] },
-  curandeira: { fase: 10, custo: [3, 3, 4, 5], vel: 125, cura: .1, cad: 2.4, nome: ['Curandeira', 'Healer', 'Curandera'], desc: ['Cura o herói e os soldados, e o herói volta mais rápido quando cai', 'She heals your hero and soldiers, and the hero comes back faster after falling', 'Cura al héroe y a los soldados, y el héroe vuelve más rápido cuando cae'] },
-  ferreiro: { fase: 14, custo: [3, 3, 4, 5], vel: 120, ritmo: .25, nome: ['Ferreiro', 'Blacksmith', 'Herrero'], desc: ['Conserta as torres paradas, e quando está tudo bem ele faz a melhor torre atirar mais rápido', 'He fixes towers that stopped, and when all is well he makes your best tower shoot faster', 'Repara las torres paradas, y cuando todo va bien hace que tu mejor torre dispare más rápido'] },
+  loboguerra: { fase: 7, custo: [3, 3, 4, 5], vel: 185, dano: 19, cad: .7, nome: ['Lobo de Guerra', 'War Wolf', 'Lobo de Guerra'], desc: ['Corre atrás dos inimigos mais rápidos, e a mordida ainda deixa eles lentos', 'He chases the fastest enemies, and his bite slows them down too', 'Persigue a los enemigos más rápidos, y su mordida además los vuelve lentos'] },
+  curandeira: { fase: 10, custo: [3, 3, 4, 5], vel: 125, cura: .15, bencao: .65, cad: 2.4, nome: ['Curandeira', 'Healer', 'Curandera'], desc: ['Cura o herói e os soldados e deixa os golpes deles mais fortes, e o herói ainda volta mais rápido quando cai', 'She heals your hero and soldiers and makes their hits stronger, and the hero comes back faster after falling', 'Cura al héroe y a los soldados y hace más fuertes sus golpes, y el héroe además vuelve más rápido cuando cae'] },
+  ferreiro: { fase: 14, custo: [3, 3, 4, 5], vel: 120, ritmo: .3, raio: 150, nome: ['Ferreiro', 'Blacksmith', 'Herrero'], desc: ['Conserta as torres paradas, e quando está tudo bem ele faz a melhor torre e as vizinhas dela atirarem mais rápido', 'He fixes towers that stopped, and when all is well he makes your best tower and the ones around it shoot faster', 'Repara las torres paradas, y cuando todo va bien hace que tu mejor torre y las de alrededor disparen más rápido'] },
   falcao: { fase: 19, custo: [3, 3, 4, 5], vel: 270, dano: 34, cad: .75, voa: true, nome: ['Falcão', 'Falcon', 'Halcón'], desc: ['Só ataca os inimigos que voam, mas nenhum deles consegue fugir', 'He only attacks flying enemies, but none of them can get away', 'Solo ataca a los enemigos que vuelan, pero ninguno logra escapar'] },
-  dragaozinho: { fase: 33, custo: [6, 5, 6, 7], vel: 150, dano: 30, cad: 3.6, voa: true, nome: ['Filhote de Dragão', 'Baby Dragon', 'Cría de Dragón'], desc: ['Voa até onde tem mais inimigos juntos e solta fogo neles', 'He flies to where most enemies are gathered and breathes fire on them', 'Vuela hasta donde hay más enemigos juntos y les lanza fuego'] },
+  dragaozinho: { fase: 33, custo: [6, 5, 6, 7], vel: 150, dano: 22, queima: 7, cad: 3.6, voa: true, nome: ['Filhote de Dragão', 'Baby Dragon', 'Cría de Dragón'], desc: ['Voa até onde tem mais inimigos juntos e solta fogo neles', 'He flies to where most enemies are gathered and breathes fire on them', 'Vuela hasta donde hay más enemigos juntos y les lanza fuego'] },
 };
 
 // Academia: melhorias permanentes, pagas com estrelas. Cada uma tem 4 graus.
@@ -196,7 +196,9 @@ for (const id in MELHORIAS) MELHORIAS[id].desc = EXPLICA[id] || (TORRES[id] || A
 
 globalThis.xpDaFase = (fase, venceu) => Math.round((60 + fase * 25) * (venceu ? 1 : .35)); // heróis no banco ganham metade
 
-globalThis.MODOS = { novato: { vida: .65, vidas: 20 }, normal: { vida: 1, vidas: 20 }, heroico: { vida: 1.2, vidas: 6 }, infinito: { vida: 1, vidas: 20 } };
+// o Novato vai ficando mais leve ao longo da campanha, para continuar sendo um modo de quem está aprendendo
+globalThis.vidaDoModo = (modo, fase) => MODOS[modo].vida - (modo === 'novato' ? .15 * Math.min(1, Math.max(0, nivelFase(fase) - 20) / 40) : 0);
+globalThis.MODOS = { novato: { vida: .6, vidas: 20 }, normal: { vida: 1, vidas: 20 }, heroico: { vida: 1.05, vidas: 6 }, infinito: { vida: 1, vidas: 20 } };
 globalThis.estrelasPor = (vidas, max) => vidas >= max * .9 ? 3 : vidas >= max * .5 ? 2 : 1;
 
 // Tesouro do Reino: quem vence gastando pouco ganha Coroas. sobra = parte do ouro gerado na fase que não foi gasta.
