@@ -1,7 +1,9 @@
 // Tudo o que se balanceia no jogo. Textos sempre em [português, inglês, espanhol].
 // Medidas: 1 casa do mapa = 80. alc = alcance, cad = segundos entre ataques, vel = distância por segundo.
 globalThis.CASA = 80; globalThis.COLUNAS = 16; globalThis.LINHAS = 9;
-globalThis.TOTAL_FASES = 70;
+globalThis.TOTAL_FASES = 70; // a campanha. As fases 71 a 80 são do Reino Perdido e as 101 a 107 são as secretas, e todas elas abrem com Coroas
+globalThis.regiaoDe = f => f > 100 ? f - 101 : Math.floor((f - 1) / 10);
+globalThis.nivelFase = f => f > 100 ? (f - 101) * 10 + 8 : f; // a fase da campanha com a mesma dificuldade
 
 globalThis.REGIOES = [
   { id: 'campos', nome: ['Campos do Reino', 'Kingdom Fields', 'Campos del Reino'], chefe: 'reigoblin' },
@@ -11,6 +13,7 @@ globalThis.REGIOES = [
   { id: 'vulcao', nome: ['Terras de Fogo', 'Lands of Fire', 'Tierras de Fuego'], chefe: 'dragao' },
   { id: 'praia', nome: ['Ilhas dos Piratas', 'Pirate Isles', 'Islas Piratas'], chefe: 'kraken' },
   { id: 'sombras', nome: ['Reino das Sombras', 'Shadow Realm', 'Reino de las Sombras'], chefe: 'reisombras' },
+  { id: 'perdido', nome: ['Reino Perdido', 'Lost Realm', 'Reino Perdido'], chefe: 'colosso', extra: true },
 ];
 
 // fase: quando a torre é liberada. tipo: fis (a armadura reduz), mag (a resistência reduz). ar: acerta voadores.
@@ -99,6 +102,11 @@ globalThis.INIMIGOS = {
   assassino: { vida: 240, vel: 68, ouro: 25, raio: 17, dano: 40, oculta: true, nome: ['Assassino', 'Assassin', 'Asesino'], desc: ['Anda invisível até passar perto de uma tocha, de um soldado, do herói ou do seu aliado', 'He walks unseen until he passes near a torch, a soldier, your hero or your ally', 'Camina invisible hasta que pasa cerca de una antorcha, un soldado, tu héroe o tu aliado'] },
   estandarte: { vida: 350, vel: 47, arm: .3, ouro: 27, raio: 18, dano: 18, apressa: 130, nome: ['Porta-Estandarte', 'Standard Bearer', 'Portaestandarte'], desc: ['Quem anda perto dele fica mais rápido, então derrote ele antes dos outros', 'Everyone walking near him gets faster, so defeat him before the others', 'Los que caminan cerca de él van más rápido, así que derrótalo antes que a los demás'] },
   sombra: { vida: 420, vel: 50, res: .5, ouro: 24, raio: 22, dano: 30, nome: ['Cópia Sombria', 'Dark Copy', 'Copia Sombría'], desc: ['É só uma cópia do Rei das Sombras, mas também sabe bater', 'It is only a copy of the Shadow King, but it can fight too', 'Es solo una copia del Rey de las Sombras, pero también sabe pelear'] },
+  gosma: { vida: 420, vel: 44, arm: .35, ouro: 24, raio: 22, dano: 22, filhos: ['gosminha', 3], nome: ['Gosma Antiga', 'Ancient Slime', 'Baba Antigua'], desc: ['Quando ela estoura, vira 3 gosmas menores que correm muito mais', 'When it bursts, it turns into 3 smaller slimes that run much faster', 'Cuando revienta, se convierte en 3 babas más pequeñas que corren mucho más'] },
+  gosminha: { vida: 120, vel: 80, arm: .15, ouro: 1, raio: 13, dano: 8, nome: ['Gosminha', 'Little Slime', 'Babita'], desc: ['Sobrou de uma gosma maior e está com pressa para chegar ao castelo', 'What is left of a bigger slime, and it is in a hurry to reach the castle', 'Es lo que quedó de una baba más grande y tiene prisa por llegar al castillo'] },
+  guardiao: { vida: 460, vel: 44, arm: .3, res: .2, ouro: 34, raio: 22, dano: 34, escudo: [.5, 3.5], semveneno: true, nome: ['Guardião de Cristal', 'Crystal Guardian', 'Guardián de Cristal'], desc: ['O escudo dele volta se ninguém acertar por alguns segundos, então não pare de atirar', 'His shield comes back if nobody hits him for a few seconds, so keep shooting', 'Su escudo vuelve si nadie lo golpea por unos segundos, así que no dejes de disparar'] },
+  olho: { vida: 330, vel: 56, voa: true, res: .55, ouro: 27, raio: 19, trava: 2.2, nome: ['Olho Vigia', 'Watching Eye', 'Ojo Vigía'], desc: ['Voa por cima dos soldados e faz parar a torre que ele estiver olhando', 'It flies over your soldiers and stops the tower it is looking at', 'Vuela por encima de los soldados y detiene la torre que esté mirando'] },
+  errante: { vida: 400, vel: 42, res: .45, ouro: 32, raio: 18, dano: 24, salta: [130, 5], nome: ['Mago Errante', 'Wandering Mage', 'Mago Errante'], desc: ['Some e aparece mais na frente, por isso não junte todas as torres no mesmo lugar', 'He vanishes and shows up further ahead, so don’t put all your towers in one place', 'Desaparece y aparece más adelante, así que no juntes todas las torres en el mismo lugar'] },
   reigoblin: { chefe: true, vida: 2400, vel: 30, arm: .2, ouro: 120, raio: 38, dano: 45, custa: 20, invoca: ['goblin', 3, 7], nome: ['Rei Goblin', 'Goblin King', 'Rey Goblin'], desc: ['Não gosta de lutar sozinho, por isso vive chamando mais goblins', 'He doesn’t like to fight alone, so he keeps calling more goblins', 'No le gusta luchar solo, por eso no para de llamar a más goblins'] },
   rainha: { chefe: true, vida: 4200, vel: 32, res: .35, ouro: 160, raio: 42, dano: 55, custa: 20, invoca: ['filhote', 5, 5], nome: ['Rainha Aranha', 'Spider Queen', 'Reina Araña'], desc: ['Vai botando ovos pelo caminho, e cada um vira mais um filhote para derrotar', 'She lays eggs along the way, and each one is another spiderling to beat', 'Va poniendo huevos por el camino, y de cada uno sale otra cría que derrotar'] },
   gigante: { chefe: true, vida: 7000, vel: 25, arm: .3, res: .2, semgelo: true, ouro: 200, raio: 46, dano: 90, custa: 20, abala: [230, 2.5, 8], nome: ['Gigante de Gelo', 'Frost Giant', 'Gigante de Hielo'], desc: ['Quando ele pisa forte, as torres que estão perto param de funcionar por um tempo', 'When he stomps the ground, nearby towers stop working for a while', 'Cuando pisa fuerte, las torres cercanas dejan de funcionar por un rato'] },
@@ -106,6 +114,7 @@ globalThis.INIMIGOS = {
   dragao: { chefe: true, vida: 14000, vel: 26, arm: .4, res: .4, semgelo: true, ouro: 300, raio: 54, dano: 130, custa: 20, abala: [270, 3, 7], invoca: ['salamandra', 2, 11], nome: ['Dragão Ancestral', 'Ancient Dragon', 'Dragón Ancestral'], desc: ['O reino inteiro tem medo dele, porque o seu sopro faz as torres pararem de atacar', 'The whole realm fears him, because his breath makes towers stop attacking', 'Todo el reino le teme, porque su aliento hace que las torres dejen de atacar'] },
   kraken: { chefe: true, vida: 15000, vel: 25, arm: .2, res: .3, ouro: 340, raio: 50, dano: 130, custa: 20, prende: [330, 3, 4, 7], invoca: ['peixe', 2, 11], nome: ['Kraken', 'Kraken', 'Kraken'], desc: ['Os tentáculos dele agarram as torres, que só voltam a atirar quando ele solta', 'His tentacles grab your towers, which only shoot again when he lets go', 'Sus tentáculos agarran las torres, que solo vuelven a disparar cuando las suelta'] },
   reisombras: { chefe: true, vida: 16500, vel: 26, arm: .35, res: .35, ouro: 400, raio: 44, dano: 140, custa: 20, invoca: ['sombra', 2, 9], nome: ['Rei das Sombras', 'Shadow King', 'Rey de las Sombras'], desc: ['Foi ele quem começou a guerra, e luta criando cópias de si mesmo', 'He is the one who started the war, and he fights by making copies of himself', 'Fue él quien empezó la guerra, y lucha creando copias de sí mismo'] },
+  colosso: { chefe: true, vida: 19000, vel: 24, arm: .4, res: .3, semveneno: true, ouro: 440, raio: 48, dano: 150, custa: 20, escudo: [.12, 6], abala: [250, 2.5, 8], invoca: ['guardiao', 1, 11], nome: ['Colosso Esquecido', 'Forgotten Colossus', 'Coloso Olvidado'], desc: ['Dormiu por mil anos guardando o Reino Perdido, e acordou de mau humor', 'He slept for a thousand years guarding the Lost Realm, and he woke up in a bad mood', 'Durmió mil años protegiendo el Reino Perdido, y despertó de mal humor'] },
 };
 // quem aparece em cada região e a partir de qual fase dela (1 a 10)
 globalThis.ELENCO = [
@@ -116,6 +125,7 @@ globalThis.ELENCO = [
   { salamandra: 1, orc: 1, wyvern: 2, cavaleiro: 2, troll: 3, bruxa: 4, golem: 5, necromante: 6, gargula: 3, samurai: 7, catapulta: 8, ciclope: 9 },
   { pirata: 1, bandido: 1, orc: 1, escudeiro: 1, peixe: 2, caranguejo: 3, papagaio: 4, xama: 5, ogro: 5, troll: 6, wyvern: 6, catapulta: 7, bruxa: 8, samurai: 8, ciclope: 9 },
   { vampiro: 1, esqueleto: 1, morcego: 1, caveira: 1, cavaleiro: 2, fantasma: 2, lobisomem: 3, necromante: 4, gargula: 4, assassino: 5, bruxa: 6, estandarte: 7, golem: 8, ciclope: 8, samurai: 9 },
+  { gosma: 1, escaravelho: 1, vampiro: 1, cavaleiro: 1, guardiao: 2, gargula: 3, olho: 4, estandarte: 4, errante: 5, samurai: 6, necromante: 6, golem: 7, lobisomem: 7, ciclope: 8, wyvern: 9 },
 ];
 
 globalThis.HEROIS = {
@@ -210,10 +220,23 @@ globalThis.VISUAIS = {
   'castelo-ouro': { usa: 'castelo', preco: 25, nome: ['Palácio Dourado', 'Golden Palace', 'Palacio Dorado'] },
 };
 
+// Fases secretas: uma por reino, compradas com Coroas depois de vencer a fase 5 do reino. A regra é aplicada em motor.js.
+globalThis.SEGREDOS = {
+  101: { preco: 10, regra: 'cinco', nome: ['Posto Avançado', 'The Outpost', 'Puesto Avanzado'], desc: ['Só dá para ter 5 torres ao mesmo tempo', 'You can only have 5 towers at a time', 'Solo puedes tener 5 torres a la vez'] },
+  102: { preco: 10, regra: 'semheroi', nome: ['Trilha Esquecida', 'Forgotten Trail', 'Sendero Olvidado'], desc: ['Aqui o herói não pode ir com você', 'Your hero can’t come with you here', 'Aquí tu héroe no puede acompañarte'] },
+  103: { preco: 12, regra: 'ouro', nome: ['Cofre Congelado', 'Frozen Vault', 'Cofre Congelado'], desc: ['Todo o ouro vem no começo, e os inimigos não pagam nada', 'All the gold comes at the start, and enemies pay nothing', 'Todo el oro llega al principio, y los enemigos no pagan nada'] },
+  104: { preco: 14, regra: 'semmagia', nome: ['Templo Selado', 'Sealed Temple', 'Templo Sellado'], desc: ['As suas magias não funcionam aqui', 'Your spells don’t work here', 'Tus hechizos no funcionan aquí'] },
+  105: { preco: 16, regra: 'umavida', nome: ['Ponte de Vidro', 'Glass Bridge', 'Puente de Cristal'], desc: ['O castelo tem só 1 vida, então ninguém pode passar', 'The castle has only 1 life, so nobody can get through', 'El castillo tiene solo 1 vida, así que nadie puede pasar'] },
+  106: { preco: 18, regra: 'sempausa', nome: ['Abordagem', 'Boarding Party', 'Abordaje'], desc: ['Quase não tem pausa entre uma onda e outra', 'There is almost no break between waves', 'Casi no hay pausa entre una oleada y otra'] },
+  107: { preco: 20, regra: 'breu', nome: ['Breu Total', 'Pitch Black', 'Oscuridad Total'], desc: ['Não tem tocha, só a luz do castelo e dos seus faróis', 'No torches here, only the light of the castle and your beacons', 'No hay antorchas, solo la luz del castillo y de tus faros'] },
+};
+globalThis.EXPANSAO = { perdido: { preco: 80, de: 71, ate: 80, nome: REGIOES[7].nome, desc: ['São 10 fases novas, com runas e inimigos diferentes', '10 new stages with runes and different enemies', 'Son 10 fases nuevas, con runas y enemigos distintos'] } };
+globalThis.TODAS_FASES = [...Array.from({ length: EXPANSAO.perdido.ate }, (_, i) => i + 1), ...Object.keys(SEGREDOS).map(Number)];
+
 // q(e) devolve o quanto já foi feito; meta é o necessário. e = estatísticas calculadas em app.js
 globalThis.CONQUISTAS = [
   { id: 'primeira', meta: 1, q: e => e.fases, nome: ['Primeira Vitória', 'First Victory', 'Primera Victoria'], desc: ['Vença uma fase', 'Win a stage', 'Gana una fase'] },
-  ...REGIOES.map((r, i) => ({ id: 'regiao' + i, meta: (i + 1) * 10, q: e => e.fases, nome: r.nome, desc: [`Vença até a fase ${i * 10 + 10}`, `Win up to stage ${i * 10 + 10}`, `Gana hasta la fase ${i * 10 + 10}`] })),
+  ...REGIOES.filter(r => !r.extra).map((r, i) => ({ id: 'regiao' + i, meta: (i + 1) * 10, q: e => e.fases, nome: r.nome, desc: [`Vença até a fase ${i * 10 + 10}`, `Win up to stage ${i * 10 + 10}`, `Gana hasta la fase ${i * 10 + 10}`] })),
   { id: 'perfeitas10', meta: 10, q: e => e.perfeitas, nome: ['Muralha Firme', 'Firm Wall', 'Muralla Firme'], desc: ['Ganhe 3 estrelas em 10 fases', 'Get 3 stars on 10 stages', 'Consigue 3 estrellas en 10 fases'] },
   { id: 'perfeitas50', meta: TOTAL_FASES, q: e => e.perfeitas, nome: ['Inabalável', 'Unshakable', 'Inquebrantable'], desc: ['Ganhe 3 estrelas em todas as fases', 'Get 3 stars on every stage', 'Consigue 3 estrellas en todas las fases'] },
   { id: 'heroico1', meta: 1, q: e => e.heroicas, nome: ['Prova de Fogo', 'Trial by Fire', 'Prueba de Fuego'], desc: ['Vença uma fase no Heroico', 'Win a stage on Heroic', 'Gana una fase en Heroico'] },
@@ -223,6 +246,8 @@ globalThis.CONQUISTAS = [
   { id: 'chefes10', meta: 10, q: e => e.chefes, nome: ['Caçador de Chefes', 'Boss Hunter', 'Cazador de Jefes'], desc: ['Derrote 10 chefes', 'Defeat 10 bosses', 'Derrota 10 jefes'] },
   { id: 'torres300', meta: 300, q: e => e.torres, nome: ['Arquiteto', 'Architect', 'Arquitecto'], desc: ['Construa 300 torres', 'Build 300 towers', 'Construye 300 torres'] },
   { id: 'coroas50', meta: 50, q: e => e.coroas, nome: ['Tesoureiro Real', 'Royal Treasurer', 'Tesorero Real'], desc: ['Ganhe 50 Coroas', 'Earn 50 Crowns', 'Gana 50 Coronas'] },
+  { id: 'segredos7', meta: 7, q: e => e.segredos, nome: ['Nada Escapa', 'Nothing Escapes You', 'Nada se Escapa'], desc: ['Vença as 7 fases secretas', 'Win the 7 secret stages', 'Gana las 7 fases secretas'] },
+  { id: 'perdido10', meta: 10, q: e => e.perdido, nome: ['Reino Reencontrado', 'Realm Regained', 'Reino Reencontrado'], desc: ['Vença as 10 fases do Reino Perdido', 'Win the 10 stages of the Lost Realm', 'Gana las 10 fases del Reino Perdido'] },
   { id: 'esp16', meta: 20, q: e => e.especs, nome: ['Mestre de Armas', 'Weapons Master', 'Maestro de Armas'], desc: ['Use as 20 especializações', 'Use all 20 specializations', 'Usa las 20 especializaciones'] },
   { id: 'cedo100', meta: 100, q: e => e.cedo, nome: ['Podem Vir!', 'Bring It On!', '¡Que Vengan!'], desc: ['Chame 100 ondas antes da hora', 'Call 100 waves early', 'Llama 100 oleadas antes de tiempo'] },
   { id: 'magias100', meta: 100, q: e => e.magias, nome: ['Grimório Gasto', 'Worn Grimoire', 'Grimorio Gastado'], desc: ['Lance 100 magias', 'Cast 100 spells', 'Lanza 100 hechizos'] },
